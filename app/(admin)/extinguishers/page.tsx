@@ -10,6 +10,7 @@ export default async function ExtinguishersPage({
   searchParams: Promise<{
     site?: string;
     part?: string;
+    building?: string;
     status?: string;
     q?: string;
     page?: string;
@@ -21,6 +22,7 @@ export default async function ExtinguishersPage({
   const initial = {
     site: sp.site ?? "all",
     part: sp.part ?? "all",
+    building: sp.building ?? "all",
     status: sp.status ?? "all",
     q: sp.q ?? "",
     page: Math.max(0, (Number(sp.page) || 1) - 1),

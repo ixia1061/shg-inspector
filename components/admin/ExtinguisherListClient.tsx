@@ -55,10 +55,11 @@ export function ExtinguisherListClient({
   sites: Site[];
   parts: ManagementPart[];
   /** 주소(쿼리)에서 읽은 초기 상태 — 상세를 보고 뒤로 왔을 때 목록을 그대로 되살린다 */
-  initial: { site: string; part: string; status: string; q: string; page: number };
+  initial: { site: string; part: string; building: string; status: string; q: string; page: number };
 }) {
   const [siteId, setSiteId] = useState(initial.site);
   const [partId, setPartId] = useState(initial.part);
+  const [buildingState, setBuildingState] = useState(initial.building);
   const [status, setStatus] = useState(initial.status);
   const [search, setSearch] = useState(initial.q);
   const [page, setPage] = useState(initial.page);
@@ -76,6 +77,7 @@ export function ExtinguisherListClient({
       const q = new URLSearchParams(window.location.search);
       setSiteId(q.get("site") ?? "all");
       setPartId(q.get("part") ?? "all");
+      setBuildingState(q.get("building") ?? "all");
       setStatus(q.get("status") ?? "all");
       setSearch(q.get("q") ?? "");
       setPage(Math.max(0, (Number(q.get("page")) || 1) - 1));
@@ -84,24 +86,6 @@ export function ExtinguisherListClient({
     window.addEventListener("popstate", applyFromUrl);
     return () => window.removeEventListener("popstate", applyFromUrl);
   }, []);
-
-  // 필터·페이지를 주소에 남긴다. history.replaceState라 Next 라우팅을 타지 않아
-  // 서버 왕복 없이 즉시 반응하는 동작은 그대로고, 상세로 갔다가 뒤로 오면
-  // 위 효과가 이 주소를 읽어 보던 페이지·필터를 되살린다.
-  useEffect(() => {
-    if (firstRun.current) {
-      firstRun.current = false;
-      return;
-    }
-    const q = new URLSearchParams();
-    if (siteId !== "all") q.set("site", siteId);
-    if (partId !== "all") q.set("part", partId);
-    if (status !== "all") q.set("status", status);
-    if (search.trim()) q.set("q", search.trim());
-    if (page > 0) q.set("page", String(page + 1));
-    const qs = q.toString();
-    window.history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
-  }, [siteId, partId, status, search, page]);
 
   const siteItems = useMemo(
     () => [{ value: "all", label: "전체 사업장" }, ...sites.map((s) => ({ value: s.id, label: s.name }))],
@@ -117,6 +101,52 @@ export function ExtinguisherListClient({
     ],
     [visibleParts]
   );
+
+  // 건물 선택지는 지금 사업장·파트 조건에 해당하는 소화기가 실제로 있는 건물만 보인다.
+  // 건물명은 사업장끼리 겹치므로(관리동 등) 전체 사업장을 볼 때만 사업장명을 앞에 붙인다.
+  const buildingItems = useMemo(() => {
+    const siteName = new Map(sites.map((s) => [s.id, s.name]));
+    const map = new Map<string, { value: string; label: string; sort: string }>();
+    for (const e of extinguishers) {
+      if (siteId !== "all" && e.site_id !== siteId) continue;
+      if (partId !== "all" && e.part_id !== partId) continue;
+      if (e.building_id == null) continue;
+      const key = String(e.building_id);
+      if (map.has(key)) continue;
+      const base = `${e.building_no}동 ${e.building_name ?? ""}`.trim();
+      const prefix = siteId === "all" ? `${siteName.get(e.site_id) ?? ""} · ` : "";
+      map.set(key, {
+        value: key,
+        label: prefix + base,
+        sort: `${siteName.get(e.site_id) ?? ""}\u0000${String(e.building_no ?? 0).padStart(6, "0")}`,
+      });
+    }
+    return [
+      { value: "all", label: "전체 건물" },
+      ...[...map.values()].sort((a, b) => a.sort.localeCompare(b.sort, "ko")),
+    ];
+  }, [extinguishers, sites, siteId, partId]);
+  // 사업장·파트를 바꿔 선택돼 있던 건물이 선택지에서 사라지면 자동으로 "전체 건물"로 취급한다.
+  const buildingId = buildingItems.some((b) => b.value === buildingState) ? buildingState : "all";
+
+  // 필터·페이지를 주소에 남긴다. history.replaceState라 Next 라우팅을 타지 않아
+  // 서버 왕복 없이 즉시 반응하는 동작은 그대로고, 상세로 갔다가 뒤로 오면
+  // 위 효과가 이 주소를 읽어 보던 페이지·필터를 되살린다.
+  useEffect(() => {
+    if (firstRun.current) {
+      firstRun.current = false;
+      return;
+    }
+    const q = new URLSearchParams();
+    if (siteId !== "all") q.set("site", siteId);
+    if (partId !== "all") q.set("part", partId);
+    if (buildingId !== "all") q.set("building", buildingId);
+    if (status !== "all") q.set("status", status);
+    if (search.trim()) q.set("q", search.trim());
+    if (page > 0) q.set("page", String(page + 1));
+    const qs = q.toString();
+    window.history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
+  }, [siteId, partId, buildingId, status, search, page]);
 
   /** 사업장을 바꿀 때, 선택돼 있던 파트가 그 사업장 소속이 아니면 파트 선택을 푼다. */
   function changeSite(next: string) {
@@ -135,6 +165,7 @@ export function ExtinguisherListClient({
       .filter((e) => {
         if (siteId !== "all" && e.site_id !== siteId) return false;
         if (partId !== "all" && e.part_id !== partId) return false;
+        if (buildingId !== "all" && String(e.building_id) !== buildingId) return false;
         if (status !== "all" && e.lifecycle_status !== (status as LifecycleStatus)) return false;
         if (
           kw &&
@@ -148,7 +179,7 @@ export function ExtinguisherListClient({
         return true;
       })
       .sort((a, b) => compareAssetCode(a.asset_code, b.asset_code));
-  }, [extinguishers, siteId, partId, status, search]);
+  }, [extinguishers, siteId, partId, buildingId, status, search]);
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const current = Math.min(page, pageCount - 1);
@@ -200,6 +231,25 @@ export function ExtinguisherListClient({
             {visibleParts.map((p) => (
               <SelectItem key={p.id} value={p.id}>
                 {formatPartLabel(p)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select
+          items={buildingItems}
+          value={buildingId}
+          onValueChange={(v) => {
+            setBuildingState(v ?? "all");
+            resetPage();
+          }}
+        >
+          <SelectTrigger className="w-52">
+            <SelectValue placeholder="건물" />
+          </SelectTrigger>
+          <SelectContent>
+            {buildingItems.map((b) => (
+              <SelectItem key={b.value} value={b.value}>
+                {b.label}
               </SelectItem>
             ))}
           </SelectContent>
