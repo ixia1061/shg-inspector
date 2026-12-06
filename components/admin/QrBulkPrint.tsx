@@ -51,6 +51,7 @@ export function QrBulkPrint({
   const [refreshing, startRefresh] = useTransition();
   const [siteId, setSiteId] = useState("all");
   const [partId, setPartId] = useState("all");
+  const [buildingState, setBuildingState] = useState("all");
   const [status, setStatus] = useState("all");
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -71,6 +72,33 @@ export function QrBulkPrint({
     [visibleParts]
   );
 
+  // 건물 선택지는 지금 사업장·파트 조건에 해당하는 소화기가 실제로 있는 건물만 보인다.
+  // 건물명은 사업장끼리 겹치므로(관리동 등) 전체 사업장을 볼 때만 사업장명을 앞에 붙인다.
+  const buildingItems = useMemo(() => {
+    const siteName = new Map(sites.map((s) => [s.id, s.name]));
+    const map = new Map<string, { value: string; label: string; sort: string }>();
+    for (const e of extinguishers) {
+      if (siteId !== "all" && e.site_id !== siteId) continue;
+      if (partId !== "all" && e.part_id !== partId) continue;
+      if (e.building_id == null) continue;
+      const key = String(e.building_id);
+      if (map.has(key)) continue;
+      const base = `${e.building_no}동 ${e.building_name ?? ""}`.trim();
+      const prefix = siteId === "all" ? `${siteName.get(e.site_id) ?? ""} · ` : "";
+      map.set(key, {
+        value: key,
+        label: prefix + base,
+        sort: `${siteName.get(e.site_id) ?? ""}\u0000${String(e.building_no ?? 0).padStart(6, "0")}`,
+      });
+    }
+    return [
+      { value: "all", label: "전체 건물" },
+      ...[...map.values()].sort((a, b) => a.sort.localeCompare(b.sort, "ko")),
+    ];
+  }, [extinguishers, sites, siteId, partId]);
+  // 사업장·파트를 바꿔 선택돼 있던 건물이 선택지에서 사라지면 자동으로 "전체 건물"로 취급한다.
+  const buildingId = buildingItems.some((b) => b.value === buildingState) ? buildingState : "all";
+
   /** 사업장을 바꿀 때, 선택돼 있던 파트가 그 사업장 소속이 아니면 파트 선택을 푼다. */
   function changeSite(next: string) {
     setSiteId(next);
@@ -87,6 +115,7 @@ export function QrBulkPrint({
       .filter((e) => {
         if (siteId !== "all" && e.site_id !== siteId) return false;
         if (partId !== "all" && e.part_id !== partId) return false;
+        if (buildingId !== "all" && String(e.building_id) !== buildingId) return false;
         if (status !== "all" && e.lifecycle_status !== (status as LifecycleStatus)) return false;
         if (
           kw &&
@@ -98,7 +127,7 @@ export function QrBulkPrint({
         return true;
       })
       .sort((a, b) => compareAssetCode(a.asset_code, b.asset_code));
-  }, [extinguishers, siteId, partId, status, search]);
+  }, [extinguishers, siteId, partId, buildingId, status, search]);
 
   const selectedRows = useMemo(
     () =>
@@ -156,6 +185,22 @@ export function QrBulkPrint({
               {visibleParts.map((p) => (
                 <SelectItem key={p.id} value={p.id}>
                   {formatPartLabel(p)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select
+            items={buildingItems}
+            value={buildingId}
+            onValueChange={(v) => setBuildingState(v ?? "all")}
+          >
+            <SelectTrigger className="w-52">
+              <SelectValue placeholder="건물" />
+            </SelectTrigger>
+            <SelectContent>
+              {buildingItems.map((b) => (
+                <SelectItem key={b.value} value={b.value}>
+                  {b.label}
                 </SelectItem>
               ))}
             </SelectContent>
