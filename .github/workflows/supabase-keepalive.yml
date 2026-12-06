@@ -24,8 +24,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       # ping이 실패해도 재활성화는 항상 수행한다(먼저 두면 ping 실패와 무관하게 보장됨)
+      # `gh workflow enable "이름"`은 "비활성 상태인" 워크플로우만 이름으로 찾아서, 이미 켜져 있으면
+      # "could not find any workflows named ..."로 실패하고 뒤의 ping까지 막았다(2026-12-06 발생).
+      # REST API의 enable은 이미 켜져 있어도 204로 성공하므로 이걸 쓴다.
+      # 혹시 이 단계가 실패해도 ping은 반드시 돌도록 continue-on-error.
       - name: 워크플로우 자동 비활성화 방지(재활성화)
-        run: gh workflow enable "${{ github.workflow }}" --repo "${{ github.repository }}"
+        continue-on-error: true
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/supabase-keepalive.yml/enable"
         env:
           GH_TOKEN: ${{ github.token }}
 
