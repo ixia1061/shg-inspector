@@ -63,6 +63,13 @@ export default async function SiteDetailPage({
 
   const nextBuildingNo = (buildings ?? []).reduce((max, b) => Math.max(max, b.building_no), 0) + 1;
 
+  // 차량의 소속 건물을 옮길 때 호수가 겹치지 않도록 건물별 다음 차량 호수를 미리 계산한다.
+  const nextVehicleNoByBuilding: Record<string, number> = {};
+  for (const b of buildings ?? []) {
+    nextVehicleNoByBuilding[b.id] =
+      (vehiclesByBuilding[b.id] ?? []).reduce((max, v) => Math.max(max, v.vehicle_no), 0) + 1;
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <div>
@@ -160,7 +167,12 @@ export default async function SiteDetailPage({
                             {vehicle.department}
                           </span>
                         ) : null}
-                        <VehicleFormDialog buildingId={building.id} vehicle={vehicle} />
+                        <VehicleFormDialog
+                          buildingId={building.id}
+                          vehicle={vehicle}
+                          buildings={buildings ?? []}
+                          nextVehicleNoByBuilding={nextVehicleNoByBuilding}
+                        />
                       </li>
                     ))}
                   </ul>
