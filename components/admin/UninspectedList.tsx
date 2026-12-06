@@ -11,13 +11,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { usePagination } from "@/hooks/usePagination";
+import { LIST_PAGE_SIZE, usePagination } from "@/hooks/usePagination";
 import { formatLocationPath } from "@/lib/utils/location";
 import type { ExtinguisherOverview } from "@/types/domain";
 
-const PAGE_SIZE = 50;
+const PAGE_SIZE = LIST_PAGE_SIZE;
 
-/** 소화기 목록(미점검/점검완료 공용) — 페이지당 50개만 렌더(긴 목록 렌더 부담 완화). */
+/** 소화기 목록(미점검/점검완료 공용) — 페이지당 LIST_PAGE_SIZE개만 렌더(한눈에 보기 좋게, 긴 목록 렌더 부담도 완화). */
 export function UninspectedList({
   rows,
   emptyMessage = "모두 점검 완료되었습니다.",

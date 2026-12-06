@@ -12,10 +12,10 @@ import { deletePhotosAction } from "@/app/actions/photoActions";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Pagination } from "@/components/ui/pagination";
-import { usePagination } from "@/hooks/usePagination";
+import { LIST_PAGE_SIZE, usePagination } from "@/hooks/usePagination";
 import { cn } from "@/lib/utils";
 
-const PAGE_SIZE = 50;
+const PAGE_SIZE = LIST_PAGE_SIZE;
 
 export interface ManagedPhoto {
   id: string;

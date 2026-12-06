@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { LIST_PAGE_SIZE } from "@/hooks/usePagination";
 import { formatKstDate } from "@/lib/utils/datetime";
 import { AdminInspectDialog } from "@/components/admin/AdminInspectDialog";
 import { LifecycleStatusBadge } from "@/components/shared/StatusBadge";
@@ -43,7 +44,7 @@ const STATUS_OPTIONS = [
   { value: "none", label: "내용연수 없음" },
 ];
 
-const PAGE_SIZE = 50;
+const PAGE_SIZE = LIST_PAGE_SIZE;
 
 export function ExtinguisherListClient({
   extinguishers,

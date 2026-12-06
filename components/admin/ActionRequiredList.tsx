@@ -12,12 +12,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { usePagination } from "@/hooks/usePagination";
+import { LIST_PAGE_SIZE, usePagination } from "@/hooks/usePagination";
 import { defectItemsText } from "@/lib/utils/inspection";
 import { formatShortLocation } from "@/lib/utils/location";
 import type { ExtinguisherOverview } from "@/types/domain";
 
-const PAGE_SIZE = 50;
+const PAGE_SIZE = LIST_PAGE_SIZE;
 
 /** 조치필요(이상+미조치) 소화기 목록 — 불량항목·비고 표시 + 행별 조치 버튼. */
 export function ActionRequiredList({
