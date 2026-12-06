@@ -9,6 +9,13 @@ import { ResolvedActionList } from "@/components/admin/ResolvedActionList";
 import { UninspectedList } from "@/components/admin/UninspectedList";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { isActionNeeded, isActionResolved, isMonthDone, isNormalDone } from "@/lib/utils/inspection";
 import { sortByAssetCode } from "@/lib/utils/sort";
@@ -19,6 +26,7 @@ import type { ExtinguisherOverview, InspectionRateRow, Site } from "@/types/doma
  * 건물별 점검률·이번달 미점검·점검완료 목록·관리대장 다운로드가 모두 그 사업장으로 한정된다.
  */
 const TABS = ["month", "action", "resolved", "done"];
+const ALL_BUILDINGS = "all";
 
 export function InspectionStatusClient({
   extinguishers,
@@ -36,6 +44,7 @@ export function InspectionStatusClient({
   const [siteId, setSiteId] = useState(
     sites.some((s) => s.id === initialSiteId) ? initialSiteId! : (sites[0]?.id ?? "")
   );
+  const [buildingId, setBuildingId] = useState(ALL_BUILDINGS);
   const defaultTab = initialTab && TABS.includes(initialTab) ? initialTab : "month";
 
   const siteRows = useMemo(
@@ -77,22 +86,38 @@ export function InspectionStatusClient({
       }));
   }, [siteRows]);
 
+  // 건물 필터는 목록 4탭에만 적용(점검률 차트는 사업장 전체 비교용이라 그대로)
+  const buildingItems = useMemo(
+    () => [
+      { value: ALL_BUILDINGS, label: "전체 건물" },
+      ...rateRows.map((r) => ({ value: r.group_id, label: r.group_name })),
+    ],
+    [rateRows],
+  );
+  const listRows = useMemo(
+    () =>
+      buildingId === ALL_BUILDINGS
+        ? siteRows
+        : siteRows.filter((e) => String(e.building_id) === buildingId),
+    [siteRows, buildingId],
+  );
+
   const notMonth = useMemo(
-    () => sortByAssetCode(siteRows.filter((r) => !r.inspected_this_month)),
-    [siteRows],
+    () => sortByAssetCode(listRows.filter((r) => !r.inspected_this_month)),
+    [listRows],
   );
   const actionNeeded = useMemo(
-    () => sortByAssetCode(siteRows.filter((r) => isActionNeeded(r))),
-    [siteRows],
+    () => sortByAssetCode(listRows.filter((r) => isActionNeeded(r))),
+    [listRows],
   );
   const actionResolved = useMemo(
-    () => sortByAssetCode(siteRows.filter((r) => isActionResolved(r))),
-    [siteRows],
+    () => sortByAssetCode(listRows.filter((r) => isActionResolved(r))),
+    [listRows],
   );
   // 점검완료 탭은 "정상 점검완료"만(조치완료는 별도 탭). 점검률(isMonthDone)은 둘 다 완료로 집계.
   const doneMonth = useMemo(
-    () => sortByAssetCode(siteRows.filter((r) => isNormalDone(r))),
-    [siteRows],
+    () => sortByAssetCode(listRows.filter((r) => isNormalDone(r))),
+    [listRows],
   );
 
   const selectedSite = sites.find((s) => s.id === siteId);
@@ -106,7 +131,10 @@ export function InspectionStatusClient({
               key={s.id}
               variant={s.id === siteId ? "default" : "outline"}
               size="sm"
-              onClick={() => setSiteId(s.id)}
+              onClick={() => {
+                setSiteId(s.id);
+                setBuildingId(ALL_BUILDINGS); // 건물은 사업장마다 다르므로 초기화
+              }}
             >
               {s.name}
             </Button>
@@ -123,6 +151,26 @@ export function InspectionStatusClient({
           <InspectionRateChart rows={rateRows} />
         </CardContent>
       </Card>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Select
+          items={buildingItems}
+          value={buildingId}
+          onValueChange={(v) => setBuildingId(v ?? ALL_BUILDINGS)}
+        >
+          <SelectTrigger className="w-56">
+            <SelectValue placeholder="건물" />
+          </SelectTrigger>
+          <SelectContent>
+            {buildingItems.map((b) => (
+              <SelectItem key={b.value} value={b.value}>
+                {b.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <span className="text-muted-foreground text-sm">아래 목록에 적용됩니다</span>
+      </div>
 
       <Tabs defaultValue={defaultTab}>
         <TabsList>
