@@ -28,13 +28,18 @@ export default function InspectPage({
 
   // 점검자는 QR 스캔을 거쳐야만 점검 화면에 들어올 수 있다. 관리자는 목록에서 바로 가능.
   const [access, setAccess] = useState<Access>("checking");
+  // 실제로 QR을 스캔해 들어온 경우에만 스캔 코드를 넘긴다(관리자의 직접 진입은 스캔이 아님).
+  const [scanned, setScanned] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
 
     async function check() {
       if (hasValidScanPass(assetCode)) {
-        if (!cancelled) setAccess("allowed");
+        if (!cancelled) {
+          setScanned(true);
+          setAccess("allowed");
+        }
         return;
       }
       try {
@@ -108,7 +113,7 @@ export default function InspectPage({
           오프라인 캐시된 정보입니다 (마지막 온라인 조회 기준)
         </p>
       )}
-      <InspectionChecklist extinguisher={data} />
+      <InspectionChecklist extinguisher={data} scannedCode={scanned ? assetCode : undefined} />
     </div>
   );
 }

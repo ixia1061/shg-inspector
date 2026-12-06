@@ -82,6 +82,8 @@ async function submitOne(
       memo: item.memo,
       inspected_at: item.inspected_at,
       photo_paths: photoPaths,
+      label_action: item.label_action ?? null,
+      scanned_code: item.scanned_code ?? null,
     },
   });
 
