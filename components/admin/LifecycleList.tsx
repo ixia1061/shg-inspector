@@ -12,13 +12,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { usePagination } from "@/hooks/usePagination";
+import { LIST_PAGE_SIZE, usePagination } from "@/hooks/usePagination";
 import { formatShortLocation } from "@/lib/utils/location";
 import type { ExtinguisherOverview } from "@/types/domain";
 
-const PAGE_SIZE = 50;
+const PAGE_SIZE = LIST_PAGE_SIZE;
 
-/** 내용연수 관리 목록 — 페이지당 50개(상태 → 관리번호 순 정렬은 서버에서 이미 처리). */
+/** 내용연수 관리 목록 — 페이지당 LIST_PAGE_SIZE개(상태 → 관리번호 순 정렬은 서버에서 이미 처리). */
 export function LifecycleList({ rows }: { rows: ExtinguisherOverview[] }) {
   // 사업장을 바꾸면 rows 참조가 바뀌어(호출부 useMemo) 1페이지로 자동 복귀한다.
   const { page: current, setPage, pageCount, pageRows } = usePagination(rows, PAGE_SIZE, rows);

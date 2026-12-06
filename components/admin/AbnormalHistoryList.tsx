@@ -3,10 +3,10 @@
 import Link from "next/link";
 
 import { Pagination } from "@/components/ui/pagination";
-import { usePagination } from "@/hooks/usePagination";
+import { LIST_PAGE_SIZE, usePagination } from "@/hooks/usePagination";
 import { formatKstDate } from "@/lib/utils/datetime";
 
-const PAGE_SIZE = 50;
+const PAGE_SIZE = LIST_PAGE_SIZE;
 
 export interface AbnormalInspectionItem {
   id: string;

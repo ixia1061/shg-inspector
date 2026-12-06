@@ -14,6 +14,9 @@ import { useState } from "react";
  * resetKey를 생략하면 페이지 리셋은 호출부가 직접 setPage(0)로 처리한다
  * (URL과 페이지를 동기화하는 등 더 세밀한 제어가 필요할 때).
  */
+/** 소화기 목록류의 한 페이지 표시 개수(한눈에 보기 좋게 20개). 한 곳에서만 바꾸면 모든 목록이 따라간다. */
+export const LIST_PAGE_SIZE = 20;
+
 export function usePagination<T>(rows: T[], pageSize: number, resetKey?: unknown) {
   const [page, setPage] = useState(0);
   const [prevResetKey, setPrevResetKey] = useState(resetKey);
