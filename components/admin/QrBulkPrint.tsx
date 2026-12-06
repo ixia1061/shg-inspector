@@ -1,8 +1,9 @@
 "use client";
 
-import { Printer, RefreshCw } from "lucide-react";
+import { CheckCheck, Flag, Printer, RefreshCw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
+import { toast } from "sonner";
 
 import { LabelCard } from "@/components/admin/LabelCard";
 import { DEFAULT_LABEL_SIZE, LabelSizeControls } from "@/components/admin/LabelSizeControls";
@@ -18,10 +19,17 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { buildQrPayload } from "@/lib/qr/encode";
+import { createClient } from "@/lib/supabase/client";
+import { formatKstDate } from "@/lib/utils/datetime";
+import {
+  LABEL_REPRINT_REASON_LABEL,
+  MANUAL_LABEL_REPRINT_REASONS,
+} from "@/lib/utils/labelReprint";
 import { formatShortLocation } from "@/lib/utils/location";
 import { formatPartLabel, partsForSite } from "@/lib/utils/part";
 import { normalizeSearchText } from "@/lib/utils/search";
 import { compareAssetCode } from "@/lib/utils/sort";
+import type { LabelReprintReason } from "@/types/database.types";
 import type {
   ExtinguisherListItem,
   LifecycleStatus,
@@ -38,14 +46,23 @@ const STATUS_OPTIONS = [
   { value: "none", label: "내용연수 없음" },
 ];
 
+/** QR 라벨 재출력 필요 표시(소화기당 1건) */
+export interface LabelReprintMark {
+  id: string;
+  reason: LabelReprintReason;
+  flaggedAt: string | null;
+}
+
 export function QrBulkPrint({
   extinguishers,
   sites,
   parts,
+  reprint,
 }: {
   extinguishers: ExtinguisherListItem[];
   sites: Site[];
   parts: ManagementPart[];
+  reprint: LabelReprintMark[];
 }) {
   const router = useRouter();
   const [refreshing, startRefresh] = useTransition();
@@ -56,6 +73,17 @@ export function QrBulkPrint({
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [labelSize, setLabelSize] = useState(DEFAULT_LABEL_SIZE);
+  // "전체" / "재출력 필요" 탭 — 재출력 필요 탭은 표시된 소화기만 모아 보여준다.
+  const [tab, setTab] = useState<"all" | "reprint">("all");
+  const [manualReason, setManualReason] = useState<LabelReprintReason>("replaced");
+  const [marking, setMarking] = useState(false);
+
+  const reprintById = useMemo(() => new Map(reprint.map((r) => [r.id, r])), [reprint]);
+  // 지금 목록에 보이는(권한 범위 내) 소화기 중 재출력이 필요한 것의 수
+  const reprintCount = useMemo(
+    () => extinguishers.filter((e) => reprintById.has(e.id)).length,
+    [extinguishers, reprintById]
+  );
 
   const siteItems = useMemo(
     () => [{ value: "all", label: "전체 사업장" }, ...sites.map((s) => ({ value: s.id, label: s.name }))],
@@ -114,6 +142,7 @@ export function QrBulkPrint({
     return extinguishers
       .filter((e) => {
         if (siteId !== "all" && e.site_id !== siteId) return false;
+        if (tab === "reprint" && !reprintById.has(e.id)) return false;
         if (partId !== "all" && e.part_id !== partId) return false;
         if (buildingId !== "all" && String(e.building_id) !== buildingId) return false;
         if (status !== "all" && e.lifecycle_status !== (status as LifecycleStatus)) return false;
@@ -127,7 +156,7 @@ export function QrBulkPrint({
         return true;
       })
       .sort((a, b) => compareAssetCode(a.asset_code, b.asset_code));
-  }, [extinguishers, siteId, partId, buildingId, status, search]);
+  }, [extinguishers, siteId, partId, buildingId, status, search, tab, reprintById]);
 
   const selectedRows = useMemo(
     () =>
@@ -150,12 +179,66 @@ export function QrBulkPrint({
     setSelected((prev) => new Set([...prev, ...filtered.map((e) => e.id)]));
   }
 
+  /** 선택한 소화기의 재출력 표시를 일괄 변경한다. reason이 null이면 "교체 완료"(표시 해제). */
+  async function updateReprintMarks(reason: LabelReprintReason | null) {
+    const ids = [...selected];
+    if (ids.length === 0) return;
+    setMarking(true);
+    const supabase = createClient();
+    const patch = reason
+      ? { label_reprint_reason: reason, label_reprint_flagged_at: new Date().toISOString() }
+      : { label_reprint_reason: null, label_reprint_flagged_at: null, label_reprint_note: null };
+    // 주소 길이 제한을 피해 나눠서 보낸다(권한 밖 소화기는 RLS가 알아서 제외).
+    for (let i = 0; i < ids.length; i += 100) {
+      const { error } = await supabase
+        .from("extinguishers")
+        .update(patch)
+        .in("id", ids.slice(i, i + 100));
+      if (error) {
+        setMarking(false);
+        toast.error("저장에 실패했습니다", { description: error.message });
+        return;
+      }
+    }
+    setMarking(false);
+    toast.success(
+      reason
+        ? `${ids.length}개를 재출력 필요로 표시했습니다`
+        : `${ids.length}개를 교체 완료 처리했습니다`
+    );
+    setSelected(new Set());
+    startRefresh(() => router.refresh());
+  }
+
   const allFilteredSelected = filtered.length > 0 && filtered.every((e) => selected.has(e.id));
 
   return (
     <div className="flex flex-col gap-4">
       {/* 필터/도구 (인쇄물에서는 숨김) */}
       <div className="flex flex-col gap-3 print:hidden">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            size="sm"
+            variant={tab === "all" ? "default" : "outline"}
+            onClick={() => setTab("all")}
+          >
+            전체
+          </Button>
+          <Button
+            size="sm"
+            variant={tab === "reprint" ? "default" : "outline"}
+            onClick={() => setTab("reprint")}
+          >
+            재출력 필요 ({reprintCount})
+          </Button>
+        </div>
+        {tab === "reprint" && (
+          <p className="text-muted-foreground text-xs">
+            관리번호 변경(차량 이동 포함)·라벨 훼손·소화기 교체로 새 라벨이 필요한 소화기입니다.
+            선택해 인쇄한 뒤 현장에 붙이고 <b>교체 완료</b>를 눌러 목록에서 빼세요. 관리번호
+            변경은 점검자가 새 라벨을 스캔하면 자동으로 빠집니다.
+          </p>
+        )}
         <div className="flex flex-wrap items-center gap-2">
           <Input
             placeholder="관리번호·제조번호·위치 검색"
@@ -242,6 +325,43 @@ export function QrBulkPrint({
           <Button onClick={() => window.print()} disabled={selected.size === 0}>
             <Printer className="size-4" /> 선택 {selected.size}개 QR 인쇄
           </Button>
+          {tab === "reprint" ? (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void updateReprintMarks(null)}
+              disabled={selected.size === 0 || marking}
+            >
+              <CheckCheck className="size-4" /> 선택 교체 완료
+            </Button>
+          ) : (
+            <>
+              <Select
+                items={MANUAL_LABEL_REPRINT_REASONS}
+                value={manualReason}
+                onValueChange={(v) => setManualReason((v ?? "replaced") as LabelReprintReason)}
+              >
+                <SelectTrigger className="h-8 w-32">
+                  <SelectValue placeholder="사유" />
+                </SelectTrigger>
+                <SelectContent>
+                  {MANUAL_LABEL_REPRINT_REASONS.map((r) => (
+                    <SelectItem key={r.value} value={r.value}>
+                      {r.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => void updateReprintMarks(manualReason)}
+                disabled={selected.size === 0 || marking}
+              >
+                <Flag className="size-4" /> 재출력 필요로 표시
+              </Button>
+            </>
+          )}
           <span className="text-muted-foreground ml-auto text-sm">
             선택 {selected.size}개 · 필터 {filtered.length}개
           </span>
@@ -288,10 +408,20 @@ export function QrBulkPrint({
                 <Checkbox checked={selected.has(e.id)} onCheckedChange={() => toggle(e.id)} />
                 <span className="w-32 shrink-0 font-mono text-sm font-medium">{e.asset_code}</span>
                 <span className="text-muted-foreground truncate text-sm">{formatShortLocation(e)}</span>
+                {reprintById.has(e.id) && (
+                  <span className="ml-auto shrink-0 rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-900 dark:bg-amber-950 dark:text-amber-100">
+                    {LABEL_REPRINT_REASON_LABEL[reprintById.get(e.id)!.reason]}
+                    {reprintById.get(e.id)!.flaggedAt
+                      ? ` · ${formatKstDate(reprintById.get(e.id)!.flaggedAt!)}`
+                      : ""}
+                  </span>
+                )}
               </label>
             ))
           ) : (
-            <p className="text-muted-foreground px-3 py-8 text-center text-sm">검색 결과가 없습니다.</p>
+            <p className="text-muted-foreground px-3 py-8 text-center text-sm">
+              {tab === "reprint" ? "재출력이 필요한 소화기가 없습니다." : "검색 결과가 없습니다."}
+            </p>
           )}
         </div>
         <p className="text-muted-foreground text-xs">

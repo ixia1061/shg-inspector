@@ -1,4 +1,5 @@
 import { offlineDB, type OutboxInspection, type OutboxPhoto } from "@/lib/offline/db";
+import type { LabelAction } from "@/lib/utils/labelReprint";
 import type { InspectionResult } from "@/types/domain";
 
 export interface EnqueueInspectionInput {
@@ -14,6 +15,8 @@ export interface EnqueueInspectionInput {
   memo: string | null;
   inspected_at: string;
   photos: OutboxPhoto[];
+  label_action?: LabelAction | null;
+  scanned_code?: string | null;
 }
 
 export async function enqueueInspection(input: EnqueueInspectionInput): Promise<string> {

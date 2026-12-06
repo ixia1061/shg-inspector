@@ -7,6 +7,7 @@
 export type LifecycleStatus = "normal" | "due_90" | "due_30" | "expired" | "none";
 export type UserRole = "super_admin" | "admin" | "inspector";
 export type ExtinguisherStatus = "active" | "replaced" | "disposed";
+export type LabelReprintReason = "code_changed" | "damaged" | "replaced" | "other";
 export type InspectionResult = "normal" | "abnormal";
 export type LocationType = "BUILDING" | "VEHICLE";
 
@@ -225,6 +226,10 @@ export interface Database {
           install_note: string | null;
           serial_no: string | null;
           status: ExtinguisherStatus;
+          // QR 라벨 재출력 필요 표시(없으면 null) — 관리번호가 바뀌면 트리거가 code_changed로 채운다.
+          label_reprint_reason: LabelReprintReason | null;
+          label_reprint_flagged_at: string | null;
+          label_reprint_note: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -247,6 +252,9 @@ export interface Database {
           install_note?: string | null;
           serial_no?: string | null;
           status?: ExtinguisherStatus;
+          label_reprint_reason?: LabelReprintReason | null;
+          label_reprint_flagged_at?: string | null;
+          label_reprint_note?: string | null;
         };
         Update: Partial<Database["public"]["Tables"]["extinguishers"]["Insert"]>;
         Relationships: [];

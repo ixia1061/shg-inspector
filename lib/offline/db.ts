@@ -1,5 +1,6 @@
 import Dexie, { type Table } from "dexie";
 
+import type { LabelAction } from "@/lib/utils/labelReprint";
 import type { ExtinguisherOverview, InspectionResult } from "@/types/domain";
 
 export interface OutboxPhoto {
@@ -22,6 +23,9 @@ export interface OutboxInspection {
   memo: string | null;
   inspected_at: string;
   photos: OutboxPhoto[];
+  /** QR 라벨 처리(훼손 표시/새 라벨 확인)와 스캔한 코드 — 구버전 큐 항목에는 없다 */
+  label_action?: LabelAction | null;
+  scanned_code?: string | null;
   status: "pending" | "syncing" | "failed";
   retryCount: number;
   lastError?: string;

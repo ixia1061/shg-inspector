@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 
-import { Camera, CheckCircle2, Download, TriangleAlert, X } from "lucide-react";
+import { Camera, CheckCircle2, Download, QrCode, TriangleAlert, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -14,6 +14,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import { INSPECTION_CHECK_ITEMS, type InspectionCheckKey } from "@/lib/utils/inspection";
+import {
+  LABEL_REPRINT_REASON_LABEL,
+  type LabelAction,
+} from "@/lib/utils/labelReprint";
 import { LIFECYCLE_STATUS_LABEL } from "@/lib/utils/lifecycle";
 import { formatShortLocation } from "@/lib/utils/location";
 import { friendlyErrorMessage } from "@/lib/utils/supabaseError";
@@ -23,6 +27,7 @@ import { enqueueInspection } from "@/lib/offline/outbox";
 import { flushOutbox } from "@/lib/offline/syncEngine";
 import { createClient } from "@/lib/supabase/client";
 import { computeOverallResult } from "@/lib/validations/inspection.schema";
+import type { LabelReprintReason } from "@/types/database.types";
 import type { ExtinguisherOverview } from "@/types/domain";
 
 type ChecklistValues = Record<InspectionCheckKey, boolean> & { memo: string };
@@ -40,8 +45,19 @@ const ALL_OK = Object.fromEntries(
 /** 점검 1회당 첨부 가능한 사진 수 (전·후 사진 등) */
 const MAX_INSPECTION_PHOTOS = 5;
 
-export function InspectionChecklist({ extinguisher }: { extinguisher: ExtinguisherOverview }) {
+export function InspectionChecklist({
+  extinguisher,
+  scannedCode,
+}: {
+  extinguisher: ExtinguisherOverview;
+  /** 점검자가 실제로 스캔한 관리번호(관리자 직접 점검이면 없음) — 옛 라벨 스캔 구분·새 라벨 자동 확인에 쓴다 */
+  scannedCode?: string;
+}) {
   const [submitting, setSubmitting] = useState(false);
+  // 이 소화기의 QR 라벨 재출력 필요 사유(온라인일 때만 조회, 실패하면 안내 없이 그대로 진행)
+  const [reprintReason, setReprintReason] = useState<LabelReprintReason | null>(null);
+  // 점검자가 라벨 상태를 표시했는지: 표시 전이면 "훼손/재출력 필요", 표시된 상태면 "새 라벨 부착 확인"
+  const [labelChecked, setLabelChecked] = useState(false);
   const [photos, setPhotos] = useState<StampedPhoto[]>([]);
   const [processingPhotos, setProcessingPhotos] = useState(false);
   // 페이지 이동 대신 이 화면 안에서 완료 상태로 전환한다.
@@ -57,6 +73,25 @@ export function InspectionChecklist({ extinguisher }: { extinguisher: Extinguish
   useEffect(() => {
     return () => photosRef.current.forEach((p) => URL.revokeObjectURL(p.previewUrl));
   }, []);
+
+  useEffect(() => {
+    if (!navigator.onLine) return;
+    let cancelled = false;
+    createClient()
+      .from("extinguishers")
+      .select("label_reprint_reason")
+      .eq("id", extinguisher.id)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!cancelled) setReprintReason(data?.label_reprint_reason ?? null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [extinguisher.id]);
+
+  // 옛 관리번호의 QR을 스캔했다면(이동·번호 변경 전 라벨) 새 라벨로 교체해야 한다는 안내를 띄운다.
+  const scannedOldLabel = !!scannedCode && scannedCode !== extinguisher.asset_code;
 
   const { register, handleSubmit, watch, setValue } = useForm<ChecklistValues>({
     defaultValues: { ...ALL_OK, memo: "" },
@@ -127,6 +162,16 @@ export function InspectionChecklist({ extinguisher }: { extinguisher: Extinguish
     const overall_result = computeOverallResult(checks);
     const inspected_at = new Date().toISOString();
 
+    // 관리번호 변경(code_changed)은 새 번호 스캔으로 자동 해제되므로 체크 대상이 아니다.
+    // 표시가 없으면 체크=훼손 표시(report), 다른 사유로 표시돼 있으면 체크=새 라벨 부착 확인(confirm).
+    const label_action: LabelAction | null =
+      labelChecked && reprintReason !== "code_changed"
+        ? reprintReason
+          ? "confirm"
+          : "report"
+        : null;
+    const scanned_code = scannedCode ?? null;
+
     try {
       if (navigator.onLine) {
         const supabase = createClient();
@@ -149,6 +194,8 @@ export function InspectionChecklist({ extinguisher }: { extinguisher: Extinguish
             memo: values.memo || null,
             inspected_at,
             photo_paths: photoPaths,
+            label_action,
+            scanned_code,
           },
         });
         if (error) throw error;
@@ -165,6 +212,8 @@ export function InspectionChecklist({ extinguisher }: { extinguisher: Extinguish
           memo: values.memo || null,
           inspected_at,
           photos: photos.map((p) => ({ blob: p.file, fileName: p.file.name })),
+          label_action,
+          scanned_code,
         });
       }
 
@@ -229,6 +278,28 @@ export function InspectionChecklist({ extinguisher }: { extinguisher: Extinguish
         </p>
       </div>
 
+      {(reprintReason || scannedOldLabel) && (
+        <div className="flex gap-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">
+          <QrCode className="mt-0.5 size-5 shrink-0" />
+          <div className="flex flex-col gap-1">
+            {scannedOldLabel ? (
+              <p>
+                <b>옛 관리번호({scannedCode})의 라벨입니다.</b> 현재 관리번호는{" "}
+                <b>{extinguisher.asset_code}</b>이니 새 라벨로 교체해 주세요.
+              </p>
+            ) : null}
+            {reprintReason ? (
+              <p>
+                이 소화기는 <b>QR 라벨 재출력 대상</b>입니다({LABEL_REPRINT_REASON_LABEL[reprintReason]}).
+                {reprintReason === "code_changed"
+                  ? " 새 관리번호가 찍힌 새 라벨을 붙인 뒤 스캔하면 자동으로 해제됩니다."
+                  : " 새 라벨이 이미 붙어 있다면 아래에서 확인해 주세요."}
+              </p>
+            ) : null}
+          </div>
+        </div>
+      )}
+
       <FieldGroup>
         {INSPECTION_CHECK_ITEMS.map(({ key, label }) => (
           <Field key={key} orientation="horizontal">
@@ -247,6 +318,21 @@ export function InspectionChecklist({ extinguisher }: { extinguisher: Extinguish
           <FieldLabel htmlFor="memo">이상(불량) 내용 (선택)</FieldLabel>
           <Textarea id="memo" rows={2} placeholder="이상사항이 있으면 입력하세요" {...register("memo")} />
         </Field>
+        {reprintReason !== "code_changed" && (
+          <Field orientation="horizontal">
+            <Checkbox
+              id="label-check"
+              className="size-6"
+              checked={labelChecked}
+              onCheckedChange={(checked) => setLabelChecked(checked === true)}
+            />
+            <FieldLabel htmlFor="label-check" className="text-base">
+              {reprintReason
+                ? "새 라벨이 부착되어 있음 (재출력 완료)"
+                : "QR 라벨 훼손 — 재출력 필요"}
+            </FieldLabel>
+          </Field>
+        )}
         <Field>
           <div className="flex items-center gap-2">
             <Button
