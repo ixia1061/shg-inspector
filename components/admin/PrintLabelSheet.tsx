@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { LabelCard } from "@/components/admin/LabelCard";
 
 export interface PrintLabel {
@@ -24,20 +26,26 @@ export function PrintLabelSheet({
   heightMm: number;
   showLocation: boolean;
 }) {
+  // 시트를 body 직하위로 옮겨(portal) 인쇄 시 나머지 화면을 display:none으로 완전히 없앤다.
+  // visibility:hidden만 쓰면 숨긴 화면이 자리를 차지해 라벨 뒤에 빈 페이지(빈 라벨)가 붙는다.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
   const css = `
 @media screen { #pl-sheet { display: none; } }
 @media print {
   @page { size: ${widthMm}mm ${heightMm}mm; margin: 0; }
-  html, body { margin: 0 !important; padding: 0 !important; }
-  body * { visibility: hidden !important; }
-  #pl-sheet, #pl-sheet * { visibility: visible !important; }
-  #pl-sheet { position: absolute; left: 0; top: 0; }
-  #pl-sheet .pl-label { break-after: page; page-break-after: always; }
+  html, body { margin: 0 !important; padding: 0 !important; height: auto !important; overflow: visible !important; }
+  body > *:not(#pl-sheet) { display: none !important; }
+  #pl-sheet { display: block !important; }
+  #pl-sheet .pl-label { width: ${widthMm}mm; height: ${heightMm}mm; overflow: hidden; break-after: page; page-break-after: always; }
   #pl-sheet .pl-label:last-child { break-after: auto; page-break-after: auto; }
 }
   `;
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <>
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <div id="pl-sheet">
@@ -54,6 +62,7 @@ export function PrintLabelSheet({
           </div>
         ))}
       </div>
-    </>
+    </>,
+    document.body,
   );
 }
