@@ -38,6 +38,8 @@ export function PrintLabelSheet({
   html, body { margin: 0 !important; padding: 0 !important; height: auto !important; overflow: visible !important; }
   body > *:not(#pl-sheet) { display: none !important; }
   #pl-sheet { display: block !important; }
+  /* globals.css의 레거시 `body * { visibility: hidden }`(인쇄)이 시트까지 숨기므로 되살린다 */
+  #pl-sheet, #pl-sheet * { visibility: visible !important; }
   #pl-sheet .pl-label { width: ${widthMm}mm; height: ${heightMm}mm; overflow: hidden; break-after: page; page-break-after: always; }
   #pl-sheet .pl-label:last-child { break-after: auto; page-break-after: auto; }
 }
