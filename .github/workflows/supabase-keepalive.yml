@@ -23,12 +23,7 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      # ping이 실패해도 재활성화는 항상 수행한다(먼저 두면 ping 실패와 무관하게 보장됨)
-      - name: 워크플로우 자동 비활성화 방지(재활성화)
-        run: gh workflow enable "${{ github.workflow }}" --repo "${{ github.repository }}"
-        env:
-          GH_TOKEN: ${{ github.token }}
-
+      # 핵심 단계(ping)를 먼저 둔다 — 다른 단계 실패에 영향받지 않도록
       - name: Ping Supabase REST API
         run: |
           curl -sf \
@@ -39,3 +34,11 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+
+      # 보너스 단계: 실패해도 워크플로우 전체를 실패시키지 않는다(2026-12-10 — 이 단계가 매번
+      # 실패하면서 앞에 있던 탓에 핵심인 ping까지 건너뛰어지던 문제를 겪음). 그래서 ping 뒤에 둔다.
+      - name: 워크플로우 자동 비활성화 방지(재활성화)
+        continue-on-error: true
+        run: gh workflow enable "${{ github.workflow }}" --repo "${{ github.repository }}"
+        env:
+          GH_TOKEN: ${{ github.token }}
