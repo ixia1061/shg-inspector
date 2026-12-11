@@ -8,6 +8,7 @@ import { InspectionRateChart } from "@/components/admin/InspectionRateChart";
 import { ResolvedActionList } from "@/components/admin/ResolvedActionList";
 import { ALL_SITES, SiteFilterButtons } from "@/components/admin/SiteFilterButtons";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import { buildingInspectionRates, summarizeExtinguishers } from "@/lib/utils/dashboard";
 import { isActionNeeded, isActionResolved } from "@/lib/utils/inspection";
 import { sortByAssetCode } from "@/lib/utils/sort";
@@ -25,6 +26,9 @@ export function DashboardClient({
   extinguishers: ExtinguisherOverview[];
   sites: Site[];
 }) {
+  // 다른 기기에서 점검한 결과가 라우터 캐시에 가려지지 않도록 열려 있는 동안 최신으로 유지한다.
+  useAutoRefresh();
+
   const [siteId, setSiteId] = useState(sites[0]?.id ?? ALL_SITES);
 
   const rows = useMemo(
@@ -79,7 +83,7 @@ export function DashboardClient({
               <CardTitle>조치 필요 소화기 ({actionNeeded.length})</CardTitle>
             </CardHeader>
             <CardContent>
-              <ActionRequiredList rows={actionNeeded} />
+              <ActionRequiredList rows={actionNeeded} resetKey={siteId} />
             </CardContent>
           </Card>
 
@@ -88,7 +92,7 @@ export function DashboardClient({
               <CardTitle>조치완료 소화기 ({actionResolved.length})</CardTitle>
             </CardHeader>
             <CardContent>
-              <ResolvedActionList rows={actionResolved} />
+              <ResolvedActionList rows={actionResolved} resetKey={siteId} />
             </CardContent>
           </Card>
         </div>
