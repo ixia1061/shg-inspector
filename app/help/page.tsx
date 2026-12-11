@@ -5,7 +5,7 @@ import { BackButton } from "@/components/shared/BackButton";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/server";
 import { isAdminRole } from "@/lib/utils/roles";
-import { APP_VERSION } from "@/lib/version";
+import { APP_VERSION, COPYRIGHT_NOTICE } from "@/lib/version";
 
 /**
  * 도움말 페이지. 로그인한 사용자의 역할에 따라 내용을 나눈다.
@@ -41,6 +41,8 @@ export default async function HelpPage() {
 
       <p className="text-muted-foreground text-center text-xs">
         소화기 점검 관리 시스템 · Ver {APP_VERSION}
+        <br />
+        {COPYRIGHT_NOTICE}
       </p>
     </div>
   );
