@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
+import { requestNavReset } from "@/lib/utils/navReset";
 import { navItemsForRole } from "./adminNav";
 import { ROLE_LABELS } from "@/lib/utils/roles";
 import { APP_VERSION } from "@/lib/version";
@@ -28,6 +29,10 @@ export function AdminSidebar({ role }: { role: string }) {
             key={href}
             href={href}
             prefetch
+            // 보고 있는 메뉴를 다시 누르면 그 화면을 처음 상태로 되돌린다(예: 소화기 관리의 건물 목록 → 사업장 카드)
+            onClick={() => {
+              if (pathname === href) requestNavReset(href);
+            }}
             className={cn(
               "flex items-center gap-2 rounded-md px-2 py-2 text-sm font-medium transition-colors",
               active
