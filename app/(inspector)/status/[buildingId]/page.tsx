@@ -139,7 +139,7 @@ export default async function BuildingStatusPage({
         <TabsList className="w-full">
           <TabsTrigger value="pending">미점검 ({pending.length})</TabsTrigger>
           <TabsTrigger value="done">점검완료 ({done.length})</TabsTrigger>
-          <TabsTrigger value="lifecycle">연수 ({lifecycleAlerts.length})</TabsTrigger>
+          <TabsTrigger value="lifecycle">내용연수 ({lifecycleAlerts.length})</TabsTrigger>
         </TabsList>
 
         <TabsContent value="pending">
