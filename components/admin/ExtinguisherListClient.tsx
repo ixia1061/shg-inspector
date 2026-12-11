@@ -596,7 +596,7 @@ function BrowseCard({
       onClick={onClick}
       className="bg-card hover:bg-accent flex flex-col gap-1 rounded-lg border p-4 text-left transition-colors"
     >
-      <span className="text-2xl font-bold">{title}</span>
+      <span className="text-xl font-bold">{title}</span>
       <span className="font-semibold">
         {stat.total}
         <span className="text-muted-foreground ml-0.5 text-sm font-normal">대</span>
