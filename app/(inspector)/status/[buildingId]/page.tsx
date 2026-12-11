@@ -60,7 +60,7 @@ export default async function BuildingStatusPage({
   searchParams,
 }: {
   params: Promise<{ buildingId: string }>;
-  // tab=lifecycle: 건물 목록의 "교체 필요" 보기에서 들어오면 연수 탭을 바로 연다
+  // tab: 건물 목록(카드 보기)에서 들어오면 해당 탭을 바로 연다 — pending/done/lifecycle/all
   searchParams: Promise<{ tab?: string }>;
 }) {
   const { buildingId } = await params;
@@ -112,6 +112,9 @@ export default async function BuildingStatusPage({
     building_name: building.name,
   });
 
+  // 현황 화면의 카드(총 소화기·점검·미점검·교체 필요)에서 들어오면 해당 탭을 바로 연다.
+  const defaultTab = ["pending", "done", "lifecycle", "all"].includes(tab ?? "") ? tab! : "pending";
+
   const pending = rows.filter((r) => !r.inspected_this_month);
   const done = rows.filter((r) => r.inspected_this_month);
   const lifecycleAlerts = rows.filter((r) =>
@@ -135,11 +138,12 @@ export default async function BuildingStatusPage({
         )}
       </div>
 
-      <Tabs defaultValue={tab === "lifecycle" ? "lifecycle" : "pending"}>
+      <Tabs defaultValue={defaultTab}>
         <TabsList className="w-full">
           <TabsTrigger value="pending">미점검 ({pending.length})</TabsTrigger>
           <TabsTrigger value="done">점검완료 ({done.length})</TabsTrigger>
           <TabsTrigger value="lifecycle">내용연수 ({lifecycleAlerts.length})</TabsTrigger>
+          <TabsTrigger value="all">전체 ({rows.length})</TabsTrigger>
         </TabsList>
 
         <TabsContent value="pending">
@@ -182,6 +186,16 @@ export default async function BuildingStatusPage({
               교체가 필요한 소화기가 없습니다.
             </p>
           )}
+        </TabsContent>
+
+        <TabsContent value="all">
+          <RowList
+            list={rows}
+            all={rows}
+            floorOrder={floorOrder}
+            allowDirect={allowDirect}
+            showProgress={false}
+          />
         </TabsContent>
       </Tabs>
     </div>
