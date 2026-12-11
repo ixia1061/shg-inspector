@@ -21,11 +21,18 @@ const PAGE_SIZE = LIST_PAGE_SIZE;
 export function UninspectedList({
   rows,
   emptyMessage = "모두 점검 완료되었습니다.",
+  resetKey,
 }: {
   rows: ExtinguisherOverview[];
   emptyMessage?: string;
+  /** 지정하면 rows 참조 대신 이 값이 바뀔 때만 1페이지로 복귀(자동 갱신으로 rows가 새로 와도 페이지 유지) */
+  resetKey?: string;
 }) {
-  const { page: current, setPage, pageCount, pageRows } = usePagination(rows, PAGE_SIZE, rows);
+  const { page: current, setPage, pageCount, pageRows } = usePagination(
+    rows,
+    PAGE_SIZE,
+    resetKey ?? rows,
+  );
 
   return (
     <div className="flex flex-col gap-3">

@@ -23,13 +23,20 @@ const PAGE_SIZE = LIST_PAGE_SIZE;
 export function ActionRequiredList({
   rows,
   emptyMessage = "조치가 필요한 소화기가 없습니다.",
+  resetKey,
 }: {
   rows: ExtinguisherOverview[];
   emptyMessage?: string;
+  /** 지정하면 rows 참조 대신 이 값이 바뀔 때만 1페이지로 복귀(자동 갱신으로 rows가 새로 와도 페이지 유지) */
+  resetKey?: string;
 }) {
   // rows는 호출부에서 사업장 등 필터가 바뀔 때만 참조가 바뀌도록 useMemo로 감싸져 있어,
   // 그 배열 자체를 resetKey로 쓰면 필터가 바뀔 때 1페이지로 자동 복귀한다.
-  const { page: current, setPage, pageCount, pageRows } = usePagination(rows, PAGE_SIZE, rows);
+  const { page: current, setPage, pageCount, pageRows } = usePagination(
+    rows,
+    PAGE_SIZE,
+    resetKey ?? rows,
+  );
 
   return (
     <div className="flex flex-col gap-3">

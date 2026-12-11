@@ -17,6 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import { isActionNeeded, isActionResolved, isMonthDone, isNormalDone } from "@/lib/utils/inspection";
 import { sortByAssetCode } from "@/lib/utils/sort";
 import type { ExtinguisherOverview, InspectionRateRow, Site } from "@/types/domain";
@@ -41,10 +42,15 @@ export function InspectionStatusClient({
   /** 대시보드 카드에서 넘어온 탭 */
   initialTab?: string;
 }) {
+  // 다른 기기에서 점검한 결과가 라우터 캐시에 가려지지 않도록 열려 있는 동안 최신으로 유지한다.
+  useAutoRefresh();
+
   const [siteId, setSiteId] = useState(
     sites.some((s) => s.id === initialSiteId) ? initialSiteId! : (sites[0]?.id ?? "")
   );
   const [buildingId, setBuildingId] = useState(ALL_BUILDINGS);
+  // 자동 갱신으로 목록 배열이 새로 와도 보던 페이지를 유지하고, 사업장·건물을 바꿀 때만 1페이지로 복귀한다.
+  const listKey = `${siteId}|${buildingId}`;
   const defaultTab = initialTab && TABS.includes(initialTab) ? initialTab : "month";
 
   const siteRows = useMemo(
@@ -180,7 +186,7 @@ export function InspectionStatusClient({
           <TabsTrigger value="done">점검완료 ({doneMonth.length})</TabsTrigger>
         </TabsList>
         <TabsContent value="month">
-          <UninspectedList rows={notMonth} />
+          <UninspectedList rows={notMonth} resetKey={listKey} />
         </TabsContent>
         <TabsContent value="action">
           {/* 다른 탭과 달리 이번달로 자르지 않는다 — 미조치가 달이 바뀌며 사라지면 안 된다. */}
@@ -188,13 +194,17 @@ export function InspectionStatusClient({
             조치를 마칠 때까지 남습니다(지난달에 난 이상도 포함). 이번달에 아직 점검하지 않은
             소화기라면 <b>이번달 미점검</b> 목록에도 함께 나옵니다.
           </p>
-          <ActionRequiredList rows={actionNeeded} />
+          <ActionRequiredList rows={actionNeeded} resetKey={listKey} />
         </TabsContent>
         <TabsContent value="resolved">
-          <ResolvedActionList rows={actionResolved} />
+          <ResolvedActionList rows={actionResolved} resetKey={listKey} />
         </TabsContent>
         <TabsContent value="done">
-          <UninspectedList rows={doneMonth} emptyMessage="이번달 정상 점검완료된 소화기가 없습니다." />
+          <UninspectedList
+            rows={doneMonth}
+            emptyMessage="이번달 정상 점검완료된 소화기가 없습니다."
+            resetKey={listKey}
+          />
         </TabsContent>
       </Tabs>
     </div>
