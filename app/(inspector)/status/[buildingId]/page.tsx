@@ -57,10 +57,14 @@ function RowList({
 
 export default async function BuildingStatusPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ buildingId: string }>;
+  // tab=lifecycle: 건물 목록의 "교체 필요" 보기에서 들어오면 연수 탭을 바로 연다
+  searchParams: Promise<{ tab?: string }>;
 }) {
   const { buildingId } = await params;
+  const { tab } = await searchParams;
   const supabase = await createClient();
 
   // 관리자만 목록에서 바로 점검(QR 없이)이 가능하다.
@@ -131,7 +135,7 @@ export default async function BuildingStatusPage({
         )}
       </div>
 
-      <Tabs defaultValue="pending">
+      <Tabs defaultValue={tab === "lifecycle" ? "lifecycle" : "pending"}>
         <TabsList className="w-full">
           <TabsTrigger value="pending">미점검 ({pending.length})</TabsTrigger>
           <TabsTrigger value="done">점검완료 ({done.length})</TabsTrigger>
