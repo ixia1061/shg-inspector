@@ -448,7 +448,7 @@
   </svg>
   <h1>소화기 점검 관리 시스템</h1>
   <p>사용 매뉴얼 · 설치 · 점검자 · 관리자 · FAQ</p>
-  <p class="pc-ver">Ver 2.0.1 · 2026-08</p>
+  <p class="pc-ver">Ver 2.0.1 · 2026-12</p>
 </div>
 
 <!-- ============================ 설치 ============================ -->
@@ -613,6 +613,13 @@
         <svg class="callout__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>
         <div class="callout__body"><p><span class="callout__tag">주의</span>점검은 <strong>반드시 소화기에 부착된 QR을 직접 스캔</strong>해야 시작됩니다. 라벨이 손상·오염돼 스캔이 안 되면 <strong>관리자에게 라벨 재발급</strong>을 요청하세요.</p></div>
       </div>
+      <h3>QR 라벨 상태 알리기 (해당될 때만)</h3>
+      <p>점검 화면 아래쪽 <strong>라벨 상태 체크 칸</strong>으로 라벨 문제를 바로 알릴 수 있습니다.</p>
+      <ul class="plain">
+        <li><strong>라벨이 낡거나 찢어졌다</strong> → <strong>“QR 라벨 훼손 — 재출력 필요”</strong> 를 체크하고 저장하면 관리자의 <strong>재출력 필요</strong> 목록에 올라갑니다.</li>
+        <li><strong>옛 관리번호가 찍힌 라벨</strong>(이동·번호 변경 후)을 찍으면 위쪽에 “현재 관리번호는 ○○, 새 라벨로 교체해 주세요” 안내가 뜹니다. 점검은 그대로 진행됩니다.</li>
+        <li><strong>새 라벨을 붙였다</strong> → <strong>“새 라벨이 부착되어 있음 (재출력 완료)”</strong> 체크 후 저장하면 재출력 대상에서 빠집니다. 관리번호가 바뀐 건은 새 라벨을 스캔하면 자동으로 해제됩니다.</li>
+      </ul>
 
       </div>
       <div class="doc-sec">
@@ -659,8 +666,9 @@
       <h2 id="ip-status"><span class="num">5</span>점검 현황 보기</h2>
       <ol class="steps">
         <li>QR 스캔 화면 아래 <strong>[점검 현황 보기]</strong>를 누릅니다.</li>
-        <li><strong>건물별로</strong> 이번 달 점검이 끝난 소화기와 남은 소화기를 봅니다.</li>
-        <li>건물을 누르면 그 건물의 소화기 목록을 자세히 볼 수 있습니다.</li>
+        <li>위쪽 <strong>카드 4개</strong>(총 소화기 · 이번달 점검 · 이번달 미점검 · 교체 필요) 중 보고 싶은 카드를 누르면, 해당하는 <strong>건물이 건수와 함께</strong> 나열됩니다. 같은 카드를 다시 누르면 전체 건물로 돌아옵니다.</li>
+        <li><strong>교체 필요</strong>는 내용연수가 만료됐거나 90일 이내로 남은 소화기가 있는 건물입니다(만료·30일·90일 건수 표시).</li>
+        <li><strong>건물을 누르면</strong> 그 건물의 소화기가 층별로 나오고, <strong>미점검 / 점검완료 / 내용연수 / 전체</strong> 탭으로 바꿔 볼 수 있습니다(카드에서 들어왔다면 그 탭이 바로 열립니다).</li>
       </ol>
 
       </div>
@@ -739,13 +747,13 @@
           <tbody>
             <tr><td><strong>대시보드</strong></td><td>이번 달 점검/미점검·조치 필요·교체예정·만료 요약 (조치 필요 카드 → 이상점검 화면)</td></tr>
             <tr><td><strong>사업장/건물 관리</strong></td><td>사업장·관리파트·건물·층·차량 등록·수정</td></tr>
-            <tr><td><strong>소화기 관리</strong></td><td>소화기 등록·수정·삭제·검색</td></tr>
-            <tr><td><strong>수량 현황</strong></td><td>건물×종류별 소화기 수량 집계</td></tr>
-            <tr><td><strong>점검현황</strong></td><td>미점검/조치필요/조치완료/점검완료, 점검률, 관리대장</td></tr>
-            <tr><td><strong>내용연수 관리</strong></td><td>교체 예정·만료 소화기 목록</td></tr>
+            <tr><td><strong>소화기 관리</strong></td><td>사업장 → 건물 카드로 좁혀 보기, 등록·수정·삭제·검색 (메뉴를 다시 누르면 첫 화면으로 복귀)</td></tr>
+            <tr><td><strong>수량 현황</strong></td><td>건물×종류별 소화기 수량 집계 ([전체]로 모든 사업장 합산)</td></tr>
+            <tr><td><strong>점검현황</strong></td><td>미점검/조치필요/조치완료/점검완료, 건물별·관리파트별 점검률, 관리대장</td></tr>
+            <tr><td><strong>내용연수 관리</strong></td><td>교체 예정·만료 소화기 목록 (사업장 버튼, [전체] 보기)</td></tr>
             <tr><td><strong>사진 관리</strong></td><td>점검 사진 조회·삭제·ZIP 다운로드</td></tr>
             <tr><td><strong>통계</strong></td><td>건물별 점검률·점검자별 실적</td></tr>
-            <tr><td><strong>QR Code 관리</strong></td><td>QR 라벨 검색·선택·인쇄</td></tr>
+            <tr><td><strong>QR Code 관리</strong></td><td>QR 라벨 검색·선택·인쇄, 재출력 필요 목록 관리</td></tr>
                         <tr><td><strong>사용자 관리</strong></td><td>점검자 조회·생성, <strong>가입 신청 승인</strong> / (시스템관리자) 역할·담당 범위 배정</td></tr>
           </tbody>
         </table>
@@ -784,6 +792,7 @@
         <li><strong>건물 추가</strong> — 건물 번호·이름 입력.</li>
         <li><strong>층 추가/순서</strong> — 층 코드(예: 1, 2, 0=지하, R=옥상), 층 선택 후 <strong>▲▼</strong>로 순서 변경.</li>
         <li><strong>차량 추가</strong> — 번호·번호판·차종·관리부서 입력 (차량도 건물 소속).</li>
+        <li><strong>차량 건물 이동</strong> — 차량 수정의 <strong>소속 건물</strong>(같은 사업장 건물만). 호수는 새 건물의 다음 번호로 자동 채워지고, 저장 전 확인 창이 뜹니다. 소화기 <strong>관리번호가 새 건물 기준으로 바뀌며</strong>(옛 QR은 계속 스캔됨) <strong>재출력 필요</strong> 목록에 자동으로 올라갑니다. 삭제 후 재등록은 점검 이력이 사라지니 하지 마세요.</li>
       </ul>
 
       </div>
@@ -809,7 +818,12 @@
       </div>
       <div class="doc-sec">
       <h2 id="ad-status"><span class="num">6</span>점검현황 · 이상사항 조치</h2>
-      <p>상단 <strong>사업장 버튼</strong>으로 대상 사업장을 고르면 화면 전체가 그 사업장 기준으로 바뀝니다. 아래 <strong>4개 탭</strong>으로 목록을 봅니다.</p>
+      <p>상단 <strong>사업장 버튼</strong>(담당 사업장이 2곳 이상이면 <strong>[전체]</strong> 포함)으로 대상을 고르면 화면 전체가 그 기준으로 바뀝니다. 열어 둔 채로도 <strong>30초마다·화면 복귀 시 자동 갱신</strong>됩니다.</p>
+      <ul>
+        <li><strong>점검률 차트</strong>: 관리파트가 2개 이상인 사업장(예: 남부공항서비스)은 <strong>[건물별 / 관리파트별]</strong> 버튼으로 기준을 바꿔 봅니다.</li>
+        <li><strong>필터</strong>: <strong>관리파트 선택</strong>과 <strong>건물 선택</strong>이 아래 4개 탭의 목록·건수에 모두 적용됩니다(함께 사용 가능, 건물 선택지는 고른 파트의 건물만). 파트가 하나뿐인 사업장에는 파트 선택이 보이지 않습니다.</li>
+      </ul>
+      <p>아래 <strong>4개 탭</strong>으로 목록을 봅니다.</p>
       <div class="table-wrap">
         <table>
           <thead><tr><th>탭</th><th>뜻</th></tr></thead>
@@ -845,15 +859,15 @@
       <div class="doc-sec">
       <h2 id="ad-ledger"><span class="num">7</span>관리대장(엑셀) 다운로드</h2>
       <ol class="steps">
-        <li><strong>이번 달</strong>: 점검현황에서 사업장 버튼을 누르고 오른쪽 위 <strong>[○○○ 관리대장]</strong> — 지금 진행 중인 점검 기준 대장이 받아집니다.</li>
+        <li><strong>이번 달</strong>: 점검현황에서 사업장 버튼을 누르고 오른쪽 위 <strong>[○○○ 관리대장]</strong> — 이번 달 점검 기준 대장이 받아집니다. 아직 점검하지 않은 소화기는 점검사항·결과가 빈칸입니다. ([전체] 보기에서는 사업장마다 버튼이 나옵니다)</li>
         <li><strong>지난 달</strong>: 왼쪽 메뉴 <strong>관리대장</strong> → 사업장 버튼 → 원하는 달의 <strong>[관리대장 받기]</strong>.</li>
         <li>달 목록에는 <strong>점검 대수 / 전체 대수(점검률)</strong> 가 함께 표시되고, 이번 달에는 <strong>진행 중</strong> 배지가 붙습니다.</li>
       </ol>
       <div class="callout callout--warn">
         <svg class="callout__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>
-        <div class="callout__body"><p><span class="callout__tag">중요</span>점검현황의 대장은 소화기마다 <strong>가장 최근 점검</strong> 하나만 싣습니다. 8월에 새로 점검하면 그 소화기의 7월 내용은 빠지므로, 지난 기록이 필요하면 <strong>관리대장</strong> 메뉴에서 그 달을 고르세요. (점검 기록 자체는 영구 보존됩니다) 지난 달 대장에서도 <strong>내용연수 상태는 내려받는 시점 기준</strong>입니다.</p></div>
+        <div class="callout__body"><p><span class="callout__tag">중요</span>점검현황의 대장은 <strong>이번 달</strong> 점검만 싣습니다. 달이 바뀌면 지난달 내용은 빠지므로, 지난 기록이 필요하면 <strong>관리대장</strong> 메뉴에서 그 달을 고르세요. (점검 기록 자체는 영구 보존됩니다) 지난 달 대장에서도 <strong>내용연수 상태는 내려받는 시점 기준</strong>입니다.</p></div>
       </div>
-      <p>표지(점검일자·점검자 수기란 + 동·층별 보유현황표)와 점검대장(위치·종류·제조일·<strong>점검사항 6개(O/X)</strong>·최근점검일·점검결과·불량항목·불량내용·조치내용·이번달상태 등)이 담깁니다.</p>
+      <p>표지(<strong>점검일자·점검자는 그 달 점검 기록으로 자동 기입</strong> + 동·층별 보유현황표)와 점검대장(위치·종류·제조일·<strong>점검사항 6개(O/X)</strong>·최근점검일·점검결과·불량항목·불량내용·조치내용·이번달상태 등)이 담깁니다.</p>
       <div class="callout callout--tip">
         <svg class="callout__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 0-4 12.7V17a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-2.3A7 7 0 0 0 12 2z"/><path d="M9 21h6"/></svg>
         <div class="callout__body"><p><span class="callout__tag">팁</span><strong>점검사항</strong> 칸(약제방출·약제응고·게이지상태·손잡이상태·호스상태·호스걸이)은 점검자가 체크를 유지하면 <strong>O</strong>, 체크를 풀면 <strong>X</strong> 로 찍힙니다. <strong>조치를 완료하면 X 였던 칸이 O 로 바뀝니다.</strong> 아직 점검하지 않았거나 2026-07-27 이전에 한 점검은 빈칸입니다.</p></div>
@@ -917,10 +931,12 @@
       <div class="doc-sec">
       <h2 id="ad-etc"><span class="num">10</span>기타 메뉴 · 삭제 · 백업</h2>
       <ul class="plain">
-        <li><strong>수량 현황</strong> — 사업장별 건물×종류 교차표.</li>
-        <li><strong>내용연수 관리</strong> — 교체예정일 순. 상태 <span class="chip chip--warn">교체 90일/30일 전</span> <span class="chip chip--crit">만료</span> (CO₂·할론 등 내용연수 없는 종류 제외).</li>
+        <li><strong>소화기 관리</strong> — 첫 화면은 <strong>사업장 카드 → 건물 카드 → 소화기 목록</strong>(담당 사업장이 하나면 건물 카드부터). 건물까지 들어가도 <strong>사이드바 “소화기 관리”를 다시 누르면 첫 화면</strong>으로 돌아옵니다. 검색창(관리번호·제조번호·위치, 띄어쓰기 무시)은 모든 단계 맨 위에 있고, 검색어를 넣으면 전체 사업장 결과가 바로 나옵니다. 예전 필터형 목록은 <strong>[전체 목록으로 보기]</strong>. 목록은 20개씩이며 수정 저장 시 <strong>바뀐 항목만 이전 → 이후</strong>로 확인 창이 뜹니다.</li>
+        <li><strong>수량 현황</strong> — 사업장별 건물×종류 교차표. <strong>[전체]</strong> 는 담당 사업장 합산.</li>
+        <li><strong>내용연수 관리</strong> — 상태 우선(만료→30일→90일), 같은 상태 안에서는 관리번호 순. 상태 <span class="chip chip--warn">교체 90일/30일 전</span> <span class="chip chip--crit">만료</span> (CO₂·할론 등 내용연수 없는 종류 제외).</li>
         <li><strong>사진 관리</strong> — 관리번호별 조회·삭제·ZIP 다운로드.</li>
-        <li><strong>QR Code 관리</strong> — 검색·다중선택 후 라벨 크기 지정, 한 장씩 인쇄. 등록/수정 직후엔 <strong>[새로고침]</strong> 후 인쇄.</li>
+        <li><strong>QR Code 관리</strong> — 검색·관리파트·건물 필터 후 다중선택, 라벨 크기 지정(기본 50×30, <strong>선택값은 이 PC에 기억</strong>), 한 장씩 인쇄. 등록/수정 직후엔 <strong>[새로고침]</strong> 후 인쇄.</li>
+        <li><strong>재출력 필요 탭</strong> — 관리번호가 바뀐 소화기는 <strong>자동</strong>, 점검자가 신고한 라벨 훼손도 여기 올라옵니다. 전체 탭에서 사유(소화기 교체·라벨 훼손·기타)를 골라 직접 표시할 수도 있습니다. 인쇄해 붙인 뒤 <strong>[선택 교체 완료]</strong> 로 해제하며, 관리번호 변경 건은 새 번호 라벨을 스캔하면 자동 해제됩니다.</li>
         <li><strong>소화기 삭제</strong> — 상세 상단 [삭제] → 관리번호를 정확히 입력해야 활성화.</li>
       </ul>
       <div class="callout callout--warn">
@@ -999,6 +1015,23 @@
       <ul class="plain">
         <li>화면을 새로고침합니다 (최대 30초 임시 캐시가 있어 잠깐 옛 값이 보일 수 있음).</li>
         <li>QR Code 관리 화면은 <strong>[새로고침]</strong> 버튼을 누릅니다. 그래도 안 보이면 앱을 껐다 켭니다.</li>
+        <li>대시보드·이상점검·점검현황은 열어 둔 채로도 <strong>30초마다·화면 복귀 시 자동 갱신</strong>됩니다.</li>
+      </ul>
+
+      </div>
+      <div class="doc-sec">
+      <h2 id="faq-reprint"><span class="num">Q</span>라벨을 다시 붙여야 하는 소화기는 어떻게 아나요?</h2>
+      <ul class="plain">
+        <li>관리자 메뉴 <strong>QR Code 관리 → 재출력 필요</strong> 탭에 모입니다. 관리번호가 바뀌면 자동으로, 점검자가 “QR 라벨 훼손”을 신고하면 그때 올라옵니다.</li>
+        <li>인쇄해 붙인 뒤 <strong>[선택 교체 완료]</strong> 를 누르세요.</li>
+      </ul>
+
+      </div>
+      <div class="doc-sec">
+      <h2 id="faq-print"><span class="num">Q</span>라벨이 이상하게 인쇄돼요 (빈 라벨이 더 나와요)</h2>
+      <ul class="plain">
+        <li>최신 버전으로 <strong>새로고침</strong>한 뒤 다시 인쇄합니다. (1개만 인쇄해도 빈 라벨이 붙던 문제는 2026-12에 수정됨)</li>
+        <li>프린터 용지에 <strong>50×30mm</strong> 가 없으면 사용자 지정 용지로 등록해야 인쇄 창에 나타납니다. 여백 없음·배율 100%로 설정하세요.</li>
       </ul>
 
       </div>
@@ -1010,7 +1043,7 @@
 
 <footer class="foot">
   <span>소화기 점검 관리 시스템</span><span class="dot"></span>
-  <span>Ver 2.0.1 · 2026-08 기준</span><span class="dot"></span>
+  <span>Ver 2.0.1 · 2026-12 기준</span><span class="dot"></span>
   <a class="jump" href="https://shg-inspector.vercel.app" target="_blank" rel="noopener">shg-inspector.vercel.app</a>
 </footer>
 
