@@ -14,6 +14,7 @@ export default async function ExtinguishersPage({
     status?: string;
     q?: string;
     page?: string;
+    view?: string;
   }>;
 }) {
   const supabase = await createClient();
@@ -26,6 +27,8 @@ export default async function ExtinguishersPage({
     status: sp.status ?? "all",
     q: sp.q ?? "",
     page: Math.max(0, (Number(sp.page) || 1) - 1),
+    // list = 기존 "전체 목록 + 필터" 화면, 그 외(기본)는 사업장 → 건물 카드 탐색
+    view: sp.view === "list" ? ("list" as const) : ("browse" as const),
   };
 
   // 전체를 한 번만 불러오고, 필터·검색·페이지네이션은 클라이언트에서 즉시 처리한다.
