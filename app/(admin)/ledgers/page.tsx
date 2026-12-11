@@ -13,13 +13,19 @@ import { sortSitesByPreference } from "@/lib/utils/sort";
 export default async function LedgersPage() {
   const supabase = await createClient();
 
+  // 인증서버 왕복(getUser) 대신 쿠키 기반 getSession을 쓴다. 관리자 레이아웃도 같은 방식이고,
+  // 로그인·관리자 여부의 1차 검증은 레이아웃이 하며 데이터는 RLS가 지킨다.
+  // getUser가 순간적으로 실패하면 "관리자 아님"으로 오판해 대시보드로 튕기고, 그 결과가
+  // 라우터 캐시(프리페치)에 남아 메뉴를 눌러도 계속 대시보드로 가는 문제가 있었다.
   const {
-    data: { user },
-  } = await supabase.auth.getUser();
+    data: { session },
+  } = await supabase.auth.getSession();
+  const user = session?.user ?? null;
   const { data: me } = user
     ? await supabase.from("profiles").select("role").eq("id", user.id).single()
     : { data: null };
-  if (!isAdminRole(me?.role)) redirect("/dashboard");
+  // 프로필을 읽었는데 관리자가 아닐 때만 돌려보낸다(조회 실패는 이유가 아니다).
+  if (me && !isAdminRole(me.role)) redirect("/dashboard");
 
   const [{ data: sites }, { data: monthRows }, { data: extinguishers }, { data: orderRow }] =
     await Promise.all([
@@ -43,6 +49,18 @@ export default async function LedgersPage() {
     inspectedCount: m.inspected_count,
     totalCount: totalBySite.get(m.site_id) ?? 0,
   }));
+
+  // 점검 기록이 하나도 없으면(정식 운영 전환 직후 등) "담당 사업장이 없다"는 오해를 부르지 않게 따로 안내한다.
+  if (months.length === 0) {
+    return (
+      <div className="flex flex-col gap-6">
+        <h1 className="text-2xl font-bold">관리대장</h1>
+        <p className="text-muted-foreground text-sm">
+          아직 점검 기록이 있는 달이 없습니다. 점검을 시작하면 그 달이 여기에 나타납니다.
+        </p>
+      </div>
+    );
+  }
 
   // 점검 기록이 있는 사업장만 보여준다(빈 사업장 버튼은 혼란만 준다).
   const siteIdsWithMonths = new Set(months.map((m) => m.siteId));
