@@ -18,7 +18,11 @@ export interface LabelSize {
   showLocation: boolean;
 }
 
-export const DEFAULT_LABEL_SIZE: LabelSize = { widthMm: 40, heightMm: 40, showLocation: true };
+export const DEFAULT_LABEL_SIZE: LabelSize = { widthMm: 50, heightMm: 30, showLocation: true };
+
+// 마지막으로 고른 라벨 설정을 이 브라우저에 기억한다(다른 탭에 갔다 와도 유지).
+const STORAGE_KEY = "qr-label-size-v1";
+const DEFAULT_KEY = "50x30";
 
 // 라벨(스티커) 크기 프리셋. 값은 mm. Zebra 등 라벨 프린터의 실제 규격에 맞춘다.
 const SIZE_PRESETS = [
@@ -33,10 +37,49 @@ const SIZE_PRESETS = [
 
 /** 라벨 크기/위치표시 옵션 컨트롤. 값이 바뀔 때마다 onChange로 알린다(QR 라벨 인쇄 공용). */
 export function LabelSizeControls({ onChange }: { onChange: (v: LabelSize) => void }) {
-  const [sizeKey, setSizeKey] = useState("40x40");
-  const [customW, setCustomW] = useState(40);
-  const [customH, setCustomH] = useState(40);
+  const [sizeKey, setSizeKey] = useState(DEFAULT_KEY);
+  const [customW, setCustomW] = useState(50);
+  const [customH, setCustomH] = useState(30);
   const [showLocation, setShowLocation] = useState(true);
+  // 저장된 값을 불러오기 전에 기본값으로 덮어쓰지 않도록, 불러온 뒤에만 저장한다.
+  const [loaded, setLoaded] = useState(false);
+
+  // 서버 렌더와 맞추려고 마운트 후에 저장값을 읽는다.
+  useEffect(() => {
+    const restore = () => {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const v = JSON.parse(raw) as {
+            sizeKey?: string;
+            customW?: number;
+            customH?: number;
+            showLocation?: boolean;
+          };
+          if (v.sizeKey && SIZE_PRESETS.some((p) => p.value === v.sizeKey)) setSizeKey(v.sizeKey);
+          if (Number.isFinite(v.customW) && v.customW! > 0) setCustomW(v.customW!);
+          if (Number.isFinite(v.customH) && v.customH! > 0) setCustomH(v.customH!);
+          if (typeof v.showLocation === "boolean") setShowLocation(v.showLocation);
+        }
+      } catch {
+        // 저장소를 못 읽어도(사생활 보호 모드 등) 기본값으로 계속 동작한다.
+      }
+      setLoaded(true);
+    };
+    restore();
+  }, []);
+
+  useEffect(() => {
+    if (!loaded) return;
+    try {
+      window.localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ sizeKey, customW, customH, showLocation })
+      );
+    } catch {
+      // 저장 실패는 무시 — 이번 화면에서는 선택값이 그대로 적용된다.
+    }
+  }, [loaded, sizeKey, customW, customH, showLocation]);
 
   const preset = SIZE_PRESETS.find((p) => p.value === sizeKey) ?? SIZE_PRESETS[0];
   const widthMm = sizeKey === "custom" ? customW : preset.w;
@@ -49,7 +92,7 @@ export function LabelSizeControls({ onChange }: { onChange: (v: LabelSize) => vo
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/30 p-2">
       <span className="text-muted-foreground text-sm">라벨 크기</span>
-      <Select items={SIZE_PRESETS} value={sizeKey} onValueChange={(v) => setSizeKey(v ?? "40x40")}>
+      <Select items={SIZE_PRESETS} value={sizeKey} onValueChange={(v) => setSizeKey(v ?? DEFAULT_KEY)}>
         <SelectTrigger className="w-32">
           <SelectValue placeholder="라벨 크기" />
         </SelectTrigger>
