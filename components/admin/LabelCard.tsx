@@ -71,7 +71,12 @@ export function LabelCard({
       }}
     >
       {src ? (
-        <img src={src} alt="" style={{ width: `${qr}mm`, height: `${qr}mm` }} />
+        // pixelated: 축소 시 모서리가 회색으로 뭉개져 흐리게 인쇄되는 것을 막아 모듈 경계를 또렷하게 유지
+        <img
+          src={src}
+          alt=""
+          style={{ width: `${qr}mm`, height: `${qr}mm`, imageRendering: "pixelated" }}
+        />
       ) : (
         <div style={{ width: `${qr}mm`, height: `${qr}mm` }} />
       )}
@@ -93,7 +98,8 @@ export function LabelCard({
           style={{
             fontSize: `${locMm}mm`,
             lineHeight: 1.2,
-            color: "#555",
+            // 열전사/감열 프린터는 회색을 점 패턴(디더링)으로 흉내 내 흐리게 찍히므로 순수 검정을 쓴다
+            color: "#000",
             maxWidth: "100%",
             display: "-webkit-box",
             WebkitLineClamp: 2,
