@@ -13,13 +13,19 @@ import { sortSitesByPreference } from "@/lib/utils/sort";
 export default async function UsersPage() {
   const supabase = await createClient();
 
+  // 인증서버 왕복(getUser) 대신 쿠키 기반 getSession을 쓴다. 관리자 레이아웃도 같은 방식이고,
+  // 로그인·관리자 여부의 1차 검증은 레이아웃이 하며 데이터는 RLS가 지킨다.
+  // getUser가 순간적으로 실패하면 "관리자 아님"으로 오판해 대시보드로 튕기고, 그 결과가
+  // 라우터 캐시(프리페치)에 남아 메뉴를 눌러도 계속 대시보드로 가는 문제가 있었다.
   const {
-    data: { user },
-  } = await supabase.auth.getUser();
+    data: { session },
+  } = await supabase.auth.getSession();
+  const user = session?.user ?? null;
   const { data: me } = user
     ? await supabase.from("profiles").select("role").eq("id", user.id).single()
     : { data: null };
-  if (!isAdminRole(me?.role)) redirect("/dashboard");
+  // 프로필을 읽었는데 관리자가 아닐 때만 돌려보낸다(조회 실패는 이유가 아니다).
+  if (me && !isAdminRole(me.role)) redirect("/dashboard");
   const isSuper = isSuperAdminRole(me?.role);
 
   const [
