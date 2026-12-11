@@ -24,9 +24,12 @@ export function ActionRequiredList({
   rows,
   emptyMessage = "조치가 필요한 소화기가 없습니다.",
   resetKey,
+  showSite = false,
 }: {
   rows: ExtinguisherOverview[];
   emptyMessage?: string;
+  /** "전체 사업장" 보기에서 건물명이 겹치지 않게 위치 앞에 사업장명을 붙인다 */
+  showSite?: boolean;
   /** 지정하면 rows 참조 대신 이 값이 바뀔 때만 1페이지로 복귀(자동 갱신으로 rows가 새로 와도 페이지 유지) */
   resetKey?: string;
 }) {
@@ -63,7 +66,7 @@ export function ActionRequiredList({
                   </Link>
                 </TableCell>
                 <TableCell className="text-muted-foreground text-sm">
-                  {formatShortLocation(e)}
+                  {showSite && e.site_name ? `${e.site_name} › ` : ""}{formatShortLocation(e)}
                 </TableCell>
                 <TableCell className="text-destructive text-sm font-medium">
                   {defectItemsText(e) || "-"}

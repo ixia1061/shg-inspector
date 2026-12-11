@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 
 import { LifecycleList } from "@/components/admin/LifecycleList";
-import { Button } from "@/components/ui/button";
+import { ALL_SITES, SiteFilterButtons } from "@/components/admin/SiteFilterButtons";
 import type { ExtinguisherOverview, Site } from "@/types/domain";
 
 /**
@@ -17,16 +17,22 @@ export function LifecycleClient({
 }: {
   extinguishers: ExtinguisherOverview[];
   sites: Site[];
-  /** 대시보드 카드에서 넘어온 사업장. 담당 범위 밖이거나 "전체"면 무시하고 첫 사업장을 쓴다. */
+  /** 대시보드 카드에서 넘어온 사업장(`all`이면 전체). 담당 범위 밖이면 무시하고 첫 사업장을 쓴다. */
   initialSiteId?: string;
 }) {
   const [siteId, setSiteId] = useState(
-    sites.some((s) => s.id === initialSiteId) ? initialSiteId! : (sites[0]?.id ?? "")
+    initialSiteId === ALL_SITES && sites.length > 1
+      ? ALL_SITES
+      : sites.some((s) => s.id === initialSiteId)
+        ? initialSiteId!
+        : (sites[0]?.id ?? "")
   );
+  const isAll = siteId === ALL_SITES;
 
+  // 전체: 담당 사업장 전부(범위는 RLS가 이미 한정). 건물명이 사업장끼리 겹치므로 목록에 사업장명을 붙인다.
   const rows = useMemo(
-    () => extinguishers.filter((e) => e.site_id === siteId),
-    [extinguishers, siteId]
+    () => (isAll ? extinguishers : extinguishers.filter((e) => e.site_id === siteId)),
+    [extinguishers, siteId, isAll]
   );
 
   // 사업장별 건수를 버튼에 함께 표시해 어디에 교체 대상이 몰려 있는지 바로 보이게 한다.
@@ -40,28 +46,14 @@ export function LifecycleClient({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap gap-2">
-        {sites.map((s) => (
-          <Button
-            key={s.id}
-            variant={s.id === siteId ? "default" : "outline"}
-            size="sm"
-            onClick={() => setSiteId(s.id)}
-          >
-            {s.name}
-            <span className="text-muted-foreground ml-1.5 text-xs">
-              {countBySite.get(s.id) ?? 0}
-            </span>
-          </Button>
-        ))}
-      </div>
+      <SiteFilterButtons sites={sites} value={siteId} onChange={setSiteId} counts={countBySite} />
 
       <p className="text-muted-foreground text-sm">
         교체 대상 {rows.length}대
         {expired > 0 ? ` · 이미 만료 ${expired}대` : ""}
       </p>
 
-      <LifecycleList rows={rows} />
+      <LifecycleList rows={rows} showSite={isAll} />
     </div>
   );
 }
