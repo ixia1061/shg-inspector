@@ -30,8 +30,19 @@ export interface AbnormalInspectionItem {
 }
 
 /** 월 헤더를 붙여 이상점검 이력을 보여준다. 탭으로 나누면 지난달 건을 놓치기 쉬워 한 줄로 잇는다. */
-export function AbnormalHistoryList({ rows }: { rows: AbnormalInspectionItem[] }) {
-  const { page: current, setPage, pageCount, pageRows } = usePagination(rows, PAGE_SIZE, rows);
+export function AbnormalHistoryList({
+  rows,
+  resetKey,
+}: {
+  rows: AbnormalInspectionItem[];
+  /** 지정하면 rows 참조 대신 이 값이 바뀔 때만 1페이지로 복귀(자동 갱신으로 rows가 새로 와도 페이지 유지) */
+  resetKey?: string;
+}) {
+  const { page: current, setPage, pageCount, pageRows } = usePagination(
+    rows,
+    PAGE_SIZE,
+    resetKey ?? rows,
+  );
 
   if (!rows.length) {
     return <p className="text-muted-foreground py-8 text-center text-sm">이상으로 기록된 점검이 없습니다.</p>;

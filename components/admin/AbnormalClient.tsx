@@ -7,6 +7,7 @@ import { ActionRequiredList } from "@/components/admin/ActionRequiredList";
 import { BackButton } from "@/components/shared/BackButton";
 import { ALL_SITES, SiteFilterButtons } from "@/components/admin/SiteFilterButtons";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import { isActionNeeded } from "@/lib/utils/inspection";
 import { sortByAssetCode } from "@/lib/utils/sort";
 import type { ExtinguisherOverview, Site } from "@/types/domain";
@@ -31,6 +32,9 @@ export function AbnormalClient({
   /** 대시보드 카드에서 넘어온 사업장("all"이면 전체). 담당 범위 밖이면 첫 사업장으로 연다. */
   initialSiteId?: string;
 }) {
+  // 다른 기기에서 조치·점검한 결과가 라우터 캐시에 가려지지 않도록 열려 있는 동안 최신으로 유지한다.
+  useAutoRefresh();
+
   const [siteId, setSiteId] = useState(
     initialSiteId === ALL_SITES || sites.some((s) => s.id === initialSiteId)
       ? initialSiteId!
@@ -80,7 +84,11 @@ export function AbnormalClient({
             점검한 달과 상관없이 <b>조치를 마칠 때까지</b> 남습니다. [조치]를 눌러 조치내용을 적으면
             그 달 점검완료로 집계됩니다.
           </p>
-          <ActionRequiredList rows={unresolved} emptyMessage="조치가 필요한 소화기가 없습니다." />
+          <ActionRequiredList
+            rows={unresolved}
+            emptyMessage="조치가 필요한 소화기가 없습니다."
+            resetKey={siteId}
+          />
         </CardContent>
       </Card>
 
@@ -89,7 +97,7 @@ export function AbnormalClient({
           <CardTitle>이상점검 이력 ({rows.length})</CardTitle>
         </CardHeader>
         <CardContent>
-          <AbnormalHistoryList rows={rows} />
+          <AbnormalHistoryList rows={rows} resetKey={siteId} />
         </CardContent>
       </Card>
     </div>
