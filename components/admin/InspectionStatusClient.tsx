@@ -7,7 +7,7 @@ import { InspectionRateChart } from "@/components/admin/InspectionRateChart";
 import { LedgerDownloadButton } from "@/components/admin/LedgerDownloadButton";
 import { ResolvedActionList } from "@/components/admin/ResolvedActionList";
 import { UninspectedList } from "@/components/admin/UninspectedList";
-import { Button } from "@/components/ui/button";
+import { ALL_SITES, SiteFilterButtons } from "@/components/admin/SiteFilterButtons";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Select,
@@ -37,7 +37,7 @@ export function InspectionStatusClient({
 }: {
   extinguishers: ExtinguisherOverview[];
   sites: Site[];
-  /** 대시보드 카드에서 넘어온 사업장. 담당 범위 밖이거나 "전체"면 무시하고 첫 사업장을 쓴다. */
+  /** 대시보드 카드에서 넘어온 사업장(`all`이면 전체). 담당 범위 밖이면 무시하고 첫 사업장을 쓴다. */
   initialSiteId?: string;
   /** 대시보드 카드에서 넘어온 탭 */
   initialTab?: string;
@@ -46,31 +46,48 @@ export function InspectionStatusClient({
   useAutoRefresh();
 
   const [siteId, setSiteId] = useState(
-    sites.some((s) => s.id === initialSiteId) ? initialSiteId! : (sites[0]?.id ?? "")
+    initialSiteId === ALL_SITES && sites.length > 1
+      ? ALL_SITES
+      : sites.some((s) => s.id === initialSiteId)
+        ? initialSiteId!
+        : (sites[0]?.id ?? "")
   );
+  const isAll = siteId === ALL_SITES;
   const [buildingId, setBuildingId] = useState(ALL_BUILDINGS);
   // 자동 갱신으로 목록 배열이 새로 와도 보던 페이지를 유지하고, 사업장·건물을 바꿀 때만 1페이지로 복귀한다.
   const listKey = `${siteId}|${buildingId}`;
   const defaultTab = initialTab && TABS.includes(initialTab) ? initialTab : "month";
 
+  // 전체: 담당 사업장 전부(범위는 RLS가 이미 한정)
   const siteRows = useMemo(
-    () => extinguishers.filter((e) => e.site_id === siteId),
-    [extinguishers, siteId],
+    () => (isAll ? extinguishers : extinguishers.filter((e) => e.site_id === siteId)),
+    [extinguishers, siteId, isAll],
   );
 
   // 건물별 이번달 점검률 (건물번호 순)
   const rateRows: InspectionRateRow[] = useMemo(() => {
+    const siteIndex = new Map(sites.map((s, i) => [s.id, i]));
     const map = new Map<
       string,
-      { group_id: string; group_name: string; building_no: number; total: number; inspected: number }
+      {
+        group_id: string;
+        group_name: string;
+        site_index: number;
+        building_no: number;
+        total: number;
+        inspected: number;
+      }
     >();
     for (const e of siteRows) {
       const key = String(e.building_id);
       let g = map.get(key);
       if (!g) {
+        // 건물명이 사업장끼리 겹치므로(관리동 등) 전체 보기에서는 사업장명을 앞에 붙인다.
+        const base = `${e.building_no}동 ${e.building_name ?? ""}`.trim();
         g = {
           group_id: key,
-          group_name: `${e.building_no}동 ${e.building_name ?? ""}`.trim(),
+          group_name: isAll ? `${e.site_name} · ${base}` : base,
+          site_index: siteIndex.get(e.site_id) ?? 0,
           building_no: e.building_no ?? 0,
           total: 0,
           inspected: 0,
@@ -82,7 +99,7 @@ export function InspectionStatusClient({
       if (isMonthDone(e)) g.inspected++;
     }
     return [...map.values()]
-      .sort((a, b) => a.building_no - b.building_no)
+      .sort((a, b) => a.site_index - b.site_index || a.building_no - b.building_no)
       .map((g) => ({
         group_id: g.group_id,
         group_name: g.group_name,
@@ -90,7 +107,7 @@ export function InspectionStatusClient({
         inspected: g.inspected,
         rate: g.total ? Math.round((1000 * g.inspected) / g.total) / 10 : 0,
       }));
-  }, [siteRows]);
+  }, [siteRows, sites, isAll]);
 
   // 건물 필터는 목록 4탭에만 적용(점검률 차트는 사업장 전체 비교용이라 그대로)
   const buildingItems = useMemo(
@@ -131,22 +148,22 @@ export function InspectionStatusClient({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
+        <SiteFilterButtons
+          sites={sites}
+          value={siteId}
+          onChange={(id) => {
+            setSiteId(id);
+            setBuildingId(ALL_BUILDINGS); // 건물은 사업장마다 다르므로 초기화
+          }}
+        />
+        {/* 관리대장은 사업장 단위 파일이라, 전체 보기에서는 사업장마다 받는 버튼을 둔다 */}
         <div className="flex flex-wrap gap-2">
-          {sites.map((s) => (
-            <Button
-              key={s.id}
-              variant={s.id === siteId ? "default" : "outline"}
-              size="sm"
-              onClick={() => {
-                setSiteId(s.id);
-                setBuildingId(ALL_BUILDINGS); // 건물은 사업장마다 다르므로 초기화
-              }}
-            >
-              {s.name}
-            </Button>
-          ))}
+          {isAll
+            ? sites.map((s) => <LedgerDownloadButton key={s.id} site={s} />)
+            : selectedSite
+              ? <LedgerDownloadButton site={selectedSite} />
+              : null}
         </div>
-        {selectedSite ? <LedgerDownloadButton site={selectedSite} /> : null}
       </div>
 
       <Card>
@@ -194,10 +211,10 @@ export function InspectionStatusClient({
             조치를 마칠 때까지 남습니다(지난달에 난 이상도 포함). 이번달에 아직 점검하지 않은
             소화기라면 <b>이번달 미점검</b> 목록에도 함께 나옵니다.
           </p>
-          <ActionRequiredList rows={actionNeeded} resetKey={listKey} />
+          <ActionRequiredList rows={actionNeeded} resetKey={listKey} showSite={isAll} />
         </TabsContent>
         <TabsContent value="resolved">
-          <ResolvedActionList rows={actionResolved} resetKey={listKey} />
+          <ResolvedActionList rows={actionResolved} resetKey={listKey} showSite={isAll} />
         </TabsContent>
         <TabsContent value="done">
           <UninspectedList

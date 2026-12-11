@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { LIST_PAGE_SIZE } from "@/hooks/usePagination";
 import { formatKstDate } from "@/lib/utils/datetime";
+import { NAV_RESET_EVENT } from "@/lib/utils/navReset";
 import { AdminInspectDialog } from "@/components/admin/AdminInspectDialog";
 import { LifecycleStatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
@@ -98,6 +99,22 @@ export function ExtinguisherListClient({
     applyFromUrl();
     window.addEventListener("popstate", applyFromUrl);
     return () => window.removeEventListener("popstate", applyFromUrl);
+  }, []);
+
+  // 사이드바에서 "소화기 관리"를 다시 누르면 보던 단계와 무관하게 첫 화면(사업장 카드)으로 돌아간다.
+  useEffect(() => {
+    const reset = (ev: Event) => {
+      if ((ev as CustomEvent<string>).detail !== "/extinguishers") return;
+      setMode("browse");
+      setSiteId("all");
+      setPartId("all");
+      setBuildingState("all");
+      setStatus("all");
+      setSearch("");
+      setPage(0);
+    };
+    window.addEventListener(NAV_RESET_EVENT, reset);
+    return () => window.removeEventListener(NAV_RESET_EVENT, reset);
   }, []);
 
   const siteItems = useMemo(

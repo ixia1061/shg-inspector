@@ -19,7 +19,14 @@ import type { ExtinguisherOverview } from "@/types/domain";
 const PAGE_SIZE = LIST_PAGE_SIZE;
 
 /** 내용연수 관리 목록 — 페이지당 LIST_PAGE_SIZE개(상태 → 관리번호 순 정렬은 서버에서 이미 처리). */
-export function LifecycleList({ rows }: { rows: ExtinguisherOverview[] }) {
+export function LifecycleList({
+  rows,
+  showSite = false,
+}: {
+  rows: ExtinguisherOverview[];
+  /** "전체 사업장" 보기에서 건물명이 겹치지 않게 위치 앞에 사업장명을 붙인다 */
+  showSite?: boolean;
+}) {
   // 사업장을 바꾸면 rows 참조가 바뀌어(호출부 useMemo) 1페이지로 자동 복귀한다.
   const { page: current, setPage, pageCount, pageRows } = usePagination(rows, PAGE_SIZE, rows);
 
@@ -45,7 +52,7 @@ export function LifecycleList({ rows }: { rows: ExtinguisherOverview[] }) {
                   </Link>
                 </TableCell>
                 {/* 사업장은 상단 버튼으로 이미 선택돼 있으므로 소화기 관리와 같은 짧은 형식으로 표기 */}
-                <TableCell className="text-muted-foreground text-sm">{formatShortLocation(e)}</TableCell>
+                <TableCell className="text-muted-foreground text-sm">{showSite && e.site_name ? `${e.site_name} › ` : ""}{formatShortLocation(e)}</TableCell>
                 <TableCell>{e.manufacture_date}</TableCell>
                 <TableCell>{e.replace_due_date}</TableCell>
                 <TableCell>
