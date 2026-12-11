@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { SignupForm } from "@/components/shared/SignupForm";
-import { APP_VERSION } from "@/lib/version";
+import { APP_VERSION, COPYRIGHT_NOTICE } from "@/lib/version";
 
 export default function SignupPage() {
   return (
@@ -16,7 +16,11 @@ export default function SignupPage() {
       <Link href="/login" className="text-muted-foreground text-sm underline underline-offset-4">
         이미 계정이 있으신가요? 로그인
       </Link>
-      <p className="text-muted-foreground text-xs">Ver {APP_VERSION}</p>
+      <p className="text-muted-foreground text-center text-xs">
+        Ver {APP_VERSION}
+        <br />
+        {COPYRIGHT_NOTICE}
+      </p>
     </div>
   );
 }

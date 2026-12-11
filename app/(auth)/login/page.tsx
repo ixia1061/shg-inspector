@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { LoginForm } from "@/components/shared/LoginForm";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { APP_VERSION } from "@/lib/version";
+import { APP_VERSION, COPYRIGHT_NOTICE } from "@/lib/version";
 
 export default async function LoginPage({
   searchParams,
@@ -33,7 +33,11 @@ export default async function LoginPage({
       <Link href="/signup" className="text-muted-foreground text-sm underline underline-offset-4">
         점검자이신가요? 가입 신청
       </Link>
-      <p className="text-muted-foreground text-xs">Ver {APP_VERSION}</p>
+      <p className="text-muted-foreground text-center text-xs">
+        Ver {APP_VERSION}
+        <br />
+        {COPYRIGHT_NOTICE}
+      </p>
     </div>
   );
 }
