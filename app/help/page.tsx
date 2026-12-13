@@ -81,6 +81,16 @@ function InspectorHelp() {
 
       <Card>
         <CardHeader>
+          <CardTitle>처음이라면 연습해 보기</CardTitle>
+        </CardHeader>
+        <CardContent className="text-sm">
+          관리자에게 <b>연습용 QR</b>을 받아 <b>QR 스캔</b>으로 비추면 실제와 같은 점검 화면이
+          열립니다. 마음껏 눌러 보고 <b>[점검완료]</b> 까지 해도 <b>기록은 남지 않습니다.</b>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
           <CardTitle>QR 점검 순서</CardTitle>
         </CardHeader>
         <CardContent className="text-sm">
@@ -449,6 +459,10 @@ function AdminHelp() {
             <li>
               <b>QR Code 관리</b>에서 소화기를 검색·<b>다중 선택</b> → 라벨 크기와 위치 표시 여부를 골라
               <b>한 장씩</b> 인쇄합니다.
+            </li>
+            <li>
+              <b>연습용 QR 인쇄</b>를 체크하면 신규 가입자용 연습 라벨이 인쇄됩니다. 스캔해
+              점검해도 기록이 남지 않습니다.
             </li>
             <li>새로 등록했는데 안 보이면 <b>[새로고침]</b> 버튼을 누르세요.</li>
             <li>

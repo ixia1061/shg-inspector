@@ -27,6 +27,7 @@ import {
 } from "@/lib/utils/labelReprint";
 import { formatShortLocation } from "@/lib/utils/location";
 import { formatPartLabel, partsForSite } from "@/lib/utils/part";
+import { PRACTICE_CODE, PRACTICE_LABEL_NOTE } from "@/lib/utils/practice";
 import { normalizeSearchText } from "@/lib/utils/search";
 import { compareAssetCode } from "@/lib/utils/sort";
 import type { LabelReprintReason } from "@/types/database.types";
@@ -158,6 +159,9 @@ export function QrBulkPrint({
       .sort((a, b) => compareAssetCode(a.asset_code, b.asset_code));
   }, [extinguishers, siteId, partId, buildingId, status, search, tab, reprintById]);
 
+  // 연습용 라벨은 소화기 목록과 별개라 선택·재출력 표시에 섞이지 않는다.
+  const [includePractice, setIncludePractice] = useState(false);
+
   const selectedRows = useMemo(
     () =>
       extinguishers
@@ -209,6 +213,17 @@ export function QrBulkPrint({
     setSelected(new Set());
     startRefresh(() => router.refresh());
   }
+
+  const labels = [
+    ...(includePractice
+      ? [{ payload: buildQrPayload(PRACTICE_CODE), code: PRACTICE_CODE, location: PRACTICE_LABEL_NOTE }]
+      : []),
+    ...selectedRows.map((e) => ({
+      payload: buildQrPayload(e.asset_code),
+      code: e.asset_code,
+      location: formatShortLocation(e),
+    })),
+  ];
 
   const allFilteredSelected = filtered.length > 0 && filtered.every((e) => selected.has(e.id));
 
@@ -322,8 +337,8 @@ export function QrBulkPrint({
           >
             선택 해제
           </Button>
-          <Button onClick={() => window.print()} disabled={selected.size === 0}>
-            <Printer className="size-4" /> 선택 {selected.size}개 QR 인쇄
+          <Button onClick={() => window.print()} disabled={labels.length === 0}>
+            <Printer className="size-4" /> 선택 {labels.length}개 QR 인쇄
           </Button>
           {tab === "reprint" ? (
             <Button
@@ -367,20 +382,34 @@ export function QrBulkPrint({
           </span>
         </div>
 
+        <label className="flex cursor-pointer items-start gap-3 rounded-md border px-3 py-2 text-sm">
+          <Checkbox
+            checked={includePractice}
+            onCheckedChange={(c) => setIncludePractice(c === true)}
+          />
+          <span>
+            <b>연습용 QR 인쇄</b>
+            <span className="text-muted-foreground block text-xs">
+              신규 가입자에게 나눠 주는 연습 라벨입니다. 점검자가 스캔해 점검해도 기록이 남지
+              않으며, 어느 사업장에서나 함께 씁니다.
+            </span>
+          </span>
+        </label>
+
         {/* 라벨 크기/내용 옵션 (공용) */}
         <LabelSizeControls onChange={setLabelSize} />
 
         {/* 실제 라벨 미리보기 (선택 첫 항목) */}
-        {selectedRows.length > 0 && (
+        {labels.length > 0 && (
           <div className="flex flex-col items-center gap-1">
             <p className="text-muted-foreground text-xs">
-              미리보기 (선택 {selectedRows.length}개 중 첫 항목)
+              미리보기 (선택 {labels.length}개 중 첫 항목)
             </p>
             <div className="inline-block rounded-md border bg-white p-1 shadow-sm">
               <LabelCard
-                payload={buildQrPayload(selectedRows[0].asset_code)}
-                code={selectedRows[0].asset_code}
-                location={formatShortLocation(selectedRows[0])}
+                payload={labels[0].payload}
+                code={labels[0].code}
+                location={labels[0].location}
                 widthMm={labelSize.widthMm}
                 heightMm={labelSize.heightMm}
                 showLocation={labelSize.showLocation}
@@ -432,11 +461,7 @@ export function QrBulkPrint({
 
       {/* 인쇄 영역: 선택 라벨을 지정 크기(mm)로 한 장씩 출력 */}
       <PrintLabelSheet
-        labels={selectedRows.map((e) => ({
-          payload: buildQrPayload(e.asset_code),
-          code: e.asset_code,
-          location: formatShortLocation(e),
-        }))}
+        labels={labels}
         widthMm={labelSize.widthMm}
         heightMm={labelSize.heightMm}
         showLocation={labelSize.showLocation}
