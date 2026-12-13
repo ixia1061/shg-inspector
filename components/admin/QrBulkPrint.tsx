@@ -382,22 +382,18 @@ export function QrBulkPrint({
           </span>
         </div>
 
-        <label className="flex cursor-pointer items-start gap-3 rounded-md border px-3 py-2 text-sm">
-          <Checkbox
-            checked={includePractice}
-            onCheckedChange={(c) => setIncludePractice(c === true)}
-          />
-          <span>
-            <b>TEST QR 인쇄</b>
-            <span className="text-muted-foreground block text-xs">
-              신규 가입자에게 나눠 주는 연습 라벨입니다. 점검자가 스캔해 점검해도 기록이 남지
-              않으며, 어느 사업장에서나 함께 씁니다.
-            </span>
-          </span>
-        </label>
-
-        {/* 라벨 크기/내용 옵션 (공용) */}
-        <LabelSizeControls onChange={setLabelSize} />
+        <LabelSizeControls
+          onChange={setLabelSize}
+          extra={
+            <label className="flex cursor-pointer items-center gap-1.5 text-sm">
+              <Checkbox
+                checked={includePractice}
+                onCheckedChange={(c) => setIncludePractice(c === true)}
+              />
+              TEST QR 인쇄
+            </label>
+          }
+        />
 
         {/* 실제 라벨 미리보기 (선택 첫 항목) */}
         {labels.length > 0 && (
