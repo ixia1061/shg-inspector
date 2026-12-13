@@ -96,7 +96,7 @@ export async function submitSignupAction(input: unknown): Promise<{ adminName: s
     // 이미 가입된 이메일인지 여부는 Supabase 원문이 영어라 한국어로 바꿔 안내한다.
     const message = error?.message ?? "";
     if (/already|registered|exists/i.test(message)) {
-      throw new Error("이미 가입된 이메일입니다. 로그인하거나 관리자에게 문의하세요.");
+      throw new Error("이미 가입된 이메일입니다. 비밀번호를 잊으면 관리자에게 문의하세요.");
     }
     throw new Error(message || "가입 신청에 실패했습니다");
   }
