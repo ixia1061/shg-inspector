@@ -48,10 +48,13 @@ const MAX_INSPECTION_PHOTOS = 5;
 export function InspectionChecklist({
   extinguisher,
   scannedCode,
+  practice = false,
 }: {
   extinguisher: ExtinguisherOverview;
   /** 점검자가 실제로 스캔한 관리번호(관리자 직접 점검이면 없음) — 옛 라벨 스캔 구분·새 라벨 자동 확인에 쓴다 */
   scannedCode?: string;
+  /** 연습용 QR: 화면은 같지만 서버에도 오프라인 큐에도 저장하지 않는다 */
+  practice?: boolean;
 }) {
   const [submitting, setSubmitting] = useState(false);
   // 이 소화기의 QR 라벨 재출력 필요 사유(온라인일 때만 조회, 실패하면 안내 없이 그대로 진행)
@@ -75,7 +78,7 @@ export function InspectionChecklist({
   }, []);
 
   useEffect(() => {
-    if (!navigator.onLine) return;
+    if (practice || !navigator.onLine) return;
     let cancelled = false;
     createClient()
       .from("extinguishers")
@@ -88,7 +91,7 @@ export function InspectionChecklist({
     return () => {
       cancelled = true;
     };
-  }, [extinguisher.id]);
+  }, [extinguisher.id, practice]);
 
   // 옛 관리번호의 QR을 스캔했다면(이동·번호 변경 전 라벨) 새 라벨로 교체해야 한다는 안내를 띄운다.
   const scannedOldLabel = !!scannedCode && scannedCode !== extinguisher.asset_code;
@@ -172,6 +175,12 @@ export function InspectionChecklist({
         : null;
     const scanned_code = scannedCode ?? null;
 
+    if (practice) {
+      setCompleted(overall_result);
+      setSubmitting(false);
+      return;
+    }
+
     try {
       if (navigator.onLine) {
         const supabase = createClient();
@@ -238,10 +247,16 @@ export function InspectionChecklist({
         )}
         <div>
           <h1 className="text-2xl font-bold">
-            {completed === "abnormal" ? "이상사항이 기록되었습니다" : "점검이 완료되었습니다"}
+            {practice
+              ? "연습 점검을 마쳤습니다"
+              : completed === "abnormal"
+                ? "이상사항이 기록되었습니다"
+                : "점검이 완료되었습니다"}
           </h1>
           <p className="text-muted-foreground mt-1 text-sm">
-            {extinguisher.asset_code} · 수고하셨습니다
+            {practice
+              ? `${completed === "abnormal" ? "이상" : "정상"} 점검 연습 · 실제 기록은 남지 않았습니다`
+              : `${extinguisher.asset_code} · 수고하셨습니다`}
           </p>
         </div>
         <Button
@@ -258,6 +273,12 @@ export function InspectionChecklist({
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-1 flex-col gap-6 p-4">
+      {practice && (
+        <p className="rounded-lg border border-blue-300 bg-blue-50 p-3 text-sm text-blue-900 dark:border-blue-700 dark:bg-blue-950 dark:text-blue-100">
+          <b>연습 모드</b> — 자유롭게 눌러 보세요. 점검 내용과 사진은 저장되지 않습니다.
+        </p>
+      )}
+
       <div className="rounded-lg border p-4">
         <p className="text-lg font-bold">{extinguisher.asset_code}</p>
         <p className="text-muted-foreground text-sm">{formatShortLocation(extinguisher)}</p>
