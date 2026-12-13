@@ -121,6 +121,16 @@ function InspectorHelp() {
 
       <Card>
         <CardHeader>
+          <CardTitle>점검 현황 보기</CardTitle>
+        </CardHeader>
+        <CardContent className="text-sm">
+          담당 사업장이 여러 곳이면 위쪽 <b>사업장 버튼</b>으로 나눠 봅니다. 마지막에 고른 사업장이
+          다음에도 열립니다. 카드를 누르면 건물별 개수가, 건물을 누르면 소화기 목록이 나옵니다.
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
           <CardTitle>QR이 안 잡힐 때</CardTitle>
         </CardHeader>
         <CardContent className="text-sm">
