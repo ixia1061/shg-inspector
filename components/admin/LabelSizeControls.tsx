@@ -36,7 +36,14 @@ const SIZE_PRESETS = [
 ];
 
 /** 라벨 크기/위치표시 옵션 컨트롤. 값이 바뀔 때마다 onChange로 알린다(QR 라벨 인쇄 공용). */
-export function LabelSizeControls({ onChange }: { onChange: (v: LabelSize) => void }) {
+export function LabelSizeControls({
+  onChange,
+  extra,
+}: {
+  onChange: (v: LabelSize) => void;
+  /** "위치 표시" 옆에 붙이는 화면별 추가 옵션 */
+  extra?: React.ReactNode;
+}) {
   const [sizeKey, setSizeKey] = useState(DEFAULT_KEY);
   const [customW, setCustomW] = useState(50);
   const [customH, setCustomH] = useState(30);
@@ -130,6 +137,7 @@ export function LabelSizeControls({ onChange }: { onChange: (v: LabelSize) => vo
         <Checkbox checked={showLocation} onCheckedChange={(c) => setShowLocation(c === true)} />
         위치 표시
       </label>
+      {extra}
       <span className="text-muted-foreground ml-auto text-xs">
         현재 {widthMm}×{heightMm}mm · 한 장에 하나씩 출력
       </span>
