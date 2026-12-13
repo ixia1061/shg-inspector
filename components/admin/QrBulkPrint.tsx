@@ -159,7 +159,7 @@ export function QrBulkPrint({
       .sort((a, b) => compareAssetCode(a.asset_code, b.asset_code));
   }, [extinguishers, siteId, partId, buildingId, status, search, tab, reprintById]);
 
-  // 연습용 라벨은 소화기 목록과 별개라 선택·재출력 표시에 섞이지 않는다.
+  // TEST 라벨은 소화기 목록과 별개라 선택·재출력 표시에 섞이지 않는다.
   const [includePractice, setIncludePractice] = useState(false);
 
   const selectedRows = useMemo(
@@ -388,7 +388,7 @@ export function QrBulkPrint({
             onCheckedChange={(c) => setIncludePractice(c === true)}
           />
           <span>
-            <b>연습용 QR 인쇄</b>
+            <b>TEST QR 인쇄</b>
             <span className="text-muted-foreground block text-xs">
               신규 가입자에게 나눠 주는 연습 라벨입니다. 점검자가 스캔해 점검해도 기록이 남지
               않으며, 어느 사업장에서나 함께 씁니다.

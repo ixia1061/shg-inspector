@@ -28,7 +28,7 @@ export function SignupForm() {
     formState: { errors },
   } = useForm<SignupFormValues>({
     resolver: zodResolver(signupSchema),
-    defaultValues: { joinCode: "", name: "", affiliation: "", email: "", password: "" },
+    defaultValues: { joinCode: "", name: "", affiliation: "", email: "", password: "", confirmPassword: "" },
   });
 
   async function onSubmit(values: SignupFormValues) {
@@ -119,6 +119,19 @@ export function SignupForm() {
               />
               <FieldDescription>8자 이상 입력하세요.</FieldDescription>
               <FieldError errors={errors.password ? [errors.password] : undefined} />
+            </Field>
+            <Field data-invalid={!!errors.confirmPassword}>
+              <FieldLabel htmlFor="confirmPassword">비밀번호 확인</FieldLabel>
+              <Input
+                id="confirmPassword"
+                type="password"
+                autoComplete="new-password"
+                {...register("confirmPassword")}
+              />
+              <FieldDescription>비밀번호를 한 번 더 입력하세요.</FieldDescription>
+              <FieldError
+                errors={errors.confirmPassword ? [errors.confirmPassword] : undefined}
+              />
             </Field>
             <Button type="submit" size="lg" className="w-full" disabled={submitting}>
               {submitting ? "신청 중..." : "가입 신청"}

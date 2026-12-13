@@ -53,7 +53,7 @@ export function InspectionChecklist({
   extinguisher: ExtinguisherOverview;
   /** 점검자가 실제로 스캔한 관리번호(관리자 직접 점검이면 없음) — 옛 라벨 스캔 구분·새 라벨 자동 확인에 쓴다 */
   scannedCode?: string;
-  /** 연습용 QR: 화면은 같지만 서버에도 오프라인 큐에도 저장하지 않는다 */
+  /** TEST QR: 화면은 같지만 서버에도 오프라인 큐에도 저장하지 않는다 */
   practice?: boolean;
 }) {
   const [submitting, setSubmitting] = useState(false);
