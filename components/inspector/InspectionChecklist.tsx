@@ -431,7 +431,7 @@ export function InspectionChecklist({
       <Button
         type="submit"
         size="lg"
-        className="mt-auto size-24 shrink-0 self-center rounded-full bg-green-600 text-lg font-bold text-white shadow-md hover:bg-green-700"
+        className="mt-auto mb-10 size-24 shrink-0 self-center rounded-full bg-green-600 text-lg font-bold text-white shadow-md hover:bg-green-700"
         disabled={submitting || processingPhotos}
       >
         {submitting ? "저장 중..." : "점검완료"}
