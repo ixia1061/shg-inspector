@@ -272,17 +272,17 @@ export function InspectionChecklist({
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-1 flex-col gap-6 p-4">
+    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-1 flex-col gap-3 p-3">
       {practice && (
         <p className="rounded-lg border border-blue-300 bg-blue-50 p-3 text-sm text-blue-900 dark:border-blue-700 dark:bg-blue-950 dark:text-blue-100">
           <b>연습 모드</b> — 자유롭게 눌러 보세요. 점검 내용과 사진은 저장되지 않습니다.
         </p>
       )}
 
-      <div className="rounded-lg border p-4">
+      <div className="rounded-lg border p-3">
         <p className="text-lg font-bold">{extinguisher.asset_code}</p>
         <p className="text-muted-foreground text-sm">{formatShortLocation(extinguisher)}</p>
-        <p className="text-muted-foreground mt-2 text-sm">
+        <p className="text-muted-foreground mt-1 text-sm">
           {extinguisher.extinguisher_type_name}
           {extinguisher.capacity ? ` (${extinguisher.capacity})` : ""} ·{" "}
           {LIFECYCLE_STATUS_LABEL[extinguisher.lifecycle_status]}
@@ -321,23 +321,24 @@ export function InspectionChecklist({
         </div>
       )}
 
-      <FieldGroup>
-        <p className="text-muted-foreground text-sm">
-          불량인 항목만 체크하세요. 모두 정상이면 그대로 <b>점검완료</b>를 누릅니다.
-        </p>
-        {INSPECTION_CHECK_ITEMS.map(({ key, label }) => (
-          <Field key={key} orientation="horizontal">
-            <Checkbox
-              id={key}
-              className="size-6"
-              checked={!values[key]}
-              onCheckedChange={(checked) => setValue(key, checked !== true)}
-            />
-            <FieldLabel htmlFor={key} className="text-base">
-              {label}
-            </FieldLabel>
-          </Field>
-        ))}
+      <FieldGroup className="gap-3">
+        <p className="text-muted-foreground text-sm">불량인 항목만 체크하세요.</p>
+        {/* 왼쪽 열을 위에서 아래로 채운 뒤 오른쪽 열(손잡이상태부터) — 한 화면에 다 보이게 2열 */}
+        <div className="grid grid-flow-col grid-cols-2 grid-rows-3 gap-x-3 gap-y-3">
+          {INSPECTION_CHECK_ITEMS.map(({ key, label }) => (
+            <Field key={key} orientation="horizontal">
+              <Checkbox
+                id={key}
+                className="size-6"
+                checked={!values[key]}
+                onCheckedChange={(checked) => setValue(key, checked !== true)}
+              />
+              <FieldLabel htmlFor={key} className="text-base">
+                {label}
+              </FieldLabel>
+            </Field>
+          ))}
+        </div>
         <Field>
           <FieldLabel htmlFor="memo">불량 상세내용 (선택)</FieldLabel>
           <Textarea id="memo" rows={2} placeholder="불량사항 입력이 필요시 입력하세요" {...register("memo")} />
@@ -433,7 +434,7 @@ export function InspectionChecklist({
       <Button
         type="submit"
         size="lg"
-        className="mt-auto h-14 text-lg"
+        className="mt-auto h-12 shrink-0 text-lg"
         disabled={submitting || processingPhotos}
       >
         {submitting ? "저장 중..." : "점검완료"}
