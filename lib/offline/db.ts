@@ -17,7 +17,8 @@ export interface OutboxInspection {
   gauge_ok: boolean;
   handle_ok: boolean;
   hose_ok: boolean;
-  hose_holder_ok: boolean;
+  /** 2026-12-14에 없앤 항목. 옛 앱이 쌓아 둔 큐에만 있다. */
+  hose_holder_ok?: boolean;
   etc_ok: boolean;
   overall_result: InspectionResult;
   memo: string | null;

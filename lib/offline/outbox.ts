@@ -9,7 +9,6 @@ export interface EnqueueInspectionInput {
   gauge_ok: boolean;
   handle_ok: boolean;
   hose_ok: boolean;
-  hose_holder_ok: boolean;
   etc_ok: boolean;
   overall_result: InspectionResult;
   memo: string | null;

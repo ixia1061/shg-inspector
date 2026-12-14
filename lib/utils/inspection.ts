@@ -1,7 +1,7 @@
 import type { ExtinguisherOverview } from "@/types/domain";
 
 /**
- * 관리대장 "점검사항" 6개. 배열 순서가 곧 점검 화면 체크 순서이자 관리대장 컬럼 순서.
+ * 관리대장 "점검사항" 6개(기타사항 포함). 배열 순서가 곧 점검 화면 체크 순서이자 관리대장 컬럼 순서.
  * - key: inspections 테이블 컬럼(점검 저장 payload)
  * - viewKey: v_extinguisher_overview의 최근 점검 값
  */
@@ -10,61 +10,54 @@ export const LEDGER_CHECK_ITEMS = [
     key: "agent_discharge_ok",
     viewKey: "last_agent_discharge_ok",
     label: "약제방출 정상",
-    header: "약제방출",
+    header: "약제\n방출",
     defectLabel: "약제방출 불량",
   },
   {
     key: "agent_caking_ok",
     viewKey: "last_agent_caking_ok",
     label: "약제응고 정상",
-    header: "약제응고",
+    header: "약제\n응고",
     defectLabel: "약제응고 불량",
   },
   {
     key: "gauge_ok",
     viewKey: "last_gauge_ok",
     label: "게이지상태 정상",
-    header: "게이지상태",
+    header: "게이지\n상태",
     defectLabel: "게이지 불량",
   },
   {
     key: "handle_ok",
     viewKey: "last_handle_ok",
     label: "손잡이상태 정상",
-    header: "손잡이상태",
+    header: "손잡이\n상태",
     defectLabel: "손잡이 불량",
   },
   {
     key: "hose_ok",
     viewKey: "last_hose_ok",
     label: "호스상태 정상",
-    header: "호스상태",
+    header: "호스\n상태",
     defectLabel: "호스 불량",
   },
-  {
-    key: "hose_holder_ok",
-    viewKey: "last_hose_holder_ok",
-    label: "호스걸이 정상",
-    header: "호스걸이",
-    defectLabel: "호스걸이 불량",
-  },
-] as const;
-
-/** 점검 화면 체크항목 = 관리대장 점검사항 6개 + 기타사항(상세는 이상 내용에 수기 기입). */
-export const INSPECTION_CHECK_ITEMS = [
-  ...LEDGER_CHECK_ITEMS,
   {
     key: "etc_ok",
     viewKey: "last_etc_ok",
     label: "기타사항 정상",
+    header: "기타\n사항",
     defectLabel: "기타 불량",
   },
 ] as const;
 
+/** 점검 화면 체크항목 = 관리대장 점검사항. 기타사항의 상세는 이상 내용에 수기 기입. */
+export const INSPECTION_CHECK_ITEMS = LEDGER_CHECK_ITEMS;
+
 export type InspectionCheckKey = (typeof INSPECTION_CHECK_ITEMS)[number]["key"];
 
-/** 2026-07-27 이전 체크항목. 그때의 점검 기록에만 값이 있어 있을 때만 표시한다. */
+/** 지금은 없는 체크항목(2026-07-27 이전 4개, 2026-12-14에 뺀 호스걸이). 그때의 점검 기록에만 값이 있어 있을 때만 표시한다. */
 const LEGACY_CHECK_ITEMS = [
+  { viewKey: "last_hose_holder_ok", defectLabel: "호스걸이 불량" },
   { viewKey: "last_pressure_ok", defectLabel: "압력 불량" },
   { viewKey: "last_seal_ok", defectLabel: "봉인 불량" },
   { viewKey: "last_appearance_ok", defectLabel: "외관 불량" },
@@ -88,8 +81,9 @@ export function defectItemsText(e: ExtinguisherOverview): string {
   return defectItemList(e).join(", ");
 }
 
-/** 2026-07-27 이전 체크항목의 원본 컬럼명(점검 이력 표시용). */
+/** 지금은 없는 체크항목의 원본 컬럼명(점검 이력 표시용). */
 const LEGACY_INSPECTION_KEYS = [
+  { key: "hose_holder_ok", defectLabel: "호스걸이 불량" },
   { key: "pressure_ok", defectLabel: "압력 불량" },
   { key: "seal_ok", defectLabel: "봉인 불량" },
   { key: "appearance_ok", defectLabel: "외관 불량" },
