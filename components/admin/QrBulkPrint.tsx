@@ -409,6 +409,7 @@ export function QrBulkPrint({
                 widthMm={labelSize.widthMm}
                 heightMm={labelSize.heightMm}
                 showLocation={labelSize.showLocation}
+                layout={labelSize.layout}
               />
             </div>
           </div>
@@ -461,6 +462,7 @@ export function QrBulkPrint({
         widthMm={labelSize.widthMm}
         heightMm={labelSize.heightMm}
         showLocation={labelSize.showLocation}
+        layout={labelSize.layout}
       />
     </div>
   );

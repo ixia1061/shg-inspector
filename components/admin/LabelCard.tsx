@@ -5,9 +5,12 @@
 import QRCode from "qrcode";
 import { useEffect, useState } from "react";
 
+import type { LabelLayout } from "@/components/admin/LabelSizeControls";
+
 /**
  * 라벨 한 장의 시각적 배치 (미리보기·인쇄 공용). 크기를 mm로 받아 실제 라벨 비율로 렌더한다.
- * 배치: QR(위) → 관리번호(굵게) → 위치(작게, 최대 2줄) 를 세로 가운데 정렬한다.
+ * 세로형: QR(위) → 관리번호(굵게) → 위치(작게, 최대 2줄) 를 세로 가운데 정렬한다.
+ * 가로형: QR(왼쪽, 크게) + 오른쪽 위 관리번호 · 오른쪽 아래 위치(최대 3줄).
  */
 export function LabelCard({
   payload,
@@ -16,6 +19,7 @@ export function LabelCard({
   widthMm,
   heightMm,
   showLocation,
+  layout = "vertical",
 }: {
   payload: string;
   code: string;
@@ -23,6 +27,7 @@ export function LabelCard({
   widthMm: number;
   heightMm: number;
   showLocation: boolean;
+  layout?: LabelLayout;
 }) {
   const [src, setSrc] = useState("");
   useEffect(() => {
@@ -52,6 +57,79 @@ export function LabelCard({
   const gapCount = showLocation ? 2 : 1;
   const reserved = pad * 2 + codeH + locH + gap * gapCount;
   const qr = Math.max(Math.min(heightMm - reserved, widthMm - pad * 2), 6);
+
+  if (layout === "horizontal") {
+    const side = Math.min(heightMm * 0.8, widthMm * 0.48);
+    const textW = widthMm - 1 - side - 1 - 1.5;
+    // 관리번호가 오른쪽 칸에 한 줄로 들어가도록 글자 수에 맞춰 크기를 정한다(한글 1, 영문·숫자 0.6).
+    const units = [...code].reduce((sum, ch) => sum + (ch.charCodeAt(0) > 255 ? 1 : 0.6), 0);
+    const codeSize = Math.min(heightMm * 0.127, (textW - 0.5) / Math.max(units, 1));
+    return (
+      <div
+        style={{
+          width: `${widthMm}mm`,
+          height: `${heightMm}mm`,
+          display: "flex",
+          alignItems: "center",
+          gap: "1mm",
+          padding: "0 1.5mm 0 1mm",
+          boxSizing: "border-box",
+          overflow: "hidden",
+          background: "#fff",
+          color: "#000",
+          textAlign: "left",
+        }}
+      >
+        {src ? (
+          <img
+            src={src}
+            alt=""
+            style={{ width: `${side}mm`, height: `${side}mm`, imageRendering: "pixelated" }}
+          />
+        ) : (
+          <div style={{ width: `${side}mm`, height: `${side}mm` }} />
+        )}
+        <div
+          style={{
+            flex: 1,
+            minWidth: 0,
+            height: `${heightMm * 0.7}mm`,
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: showLocation && location ? "space-between" : "center",
+          }}
+        >
+          <div
+            style={{
+              fontFamily: "ui-monospace, Consolas, monospace",
+              fontWeight: 700,
+              fontSize: `${codeSize}mm`,
+              lineHeight: 1.2,
+              whiteSpace: "nowrap",
+            }}
+          >
+            {code}
+          </div>
+          {showLocation && location ? (
+            <div
+              style={{
+                fontSize: `${locMm}mm`,
+                lineHeight: 1.3,
+                wordBreak: "keep-all",
+                overflowWrap: "anywhere",
+                display: "-webkit-box",
+                WebkitLineClamp: 3,
+                WebkitBoxOrient: "vertical",
+                overflow: "hidden",
+              }}
+            >
+              {location}
+            </div>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

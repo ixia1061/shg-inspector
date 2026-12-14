@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { LabelCard } from "@/components/admin/LabelCard";
+import type { LabelLayout } from "@/components/admin/LabelSizeControls";
 
 export interface PrintLabel {
   payload: string;
@@ -20,11 +21,13 @@ export function PrintLabelSheet({
   widthMm,
   heightMm,
   showLocation,
+  layout,
 }: {
   labels: PrintLabel[];
   widthMm: number;
   heightMm: number;
   showLocation: boolean;
+  layout: LabelLayout;
 }) {
   // 시트를 body 직하위로 옮겨(portal) 인쇄 시 나머지 화면을 display:none으로 완전히 없앤다.
   // visibility:hidden만 쓰면 숨긴 화면이 자리를 차지해 라벨 뒤에 빈 페이지(빈 라벨)가 붙는다.
@@ -60,6 +63,7 @@ export function PrintLabelSheet({
               widthMm={widthMm}
               heightMm={heightMm}
               showLocation={showLocation}
+              layout={layout}
             />
           </div>
         ))}
