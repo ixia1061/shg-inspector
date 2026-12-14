@@ -466,7 +466,7 @@ function AdminHelp() {
         <CardContent className="text-sm">
           <ul className="ml-4 flex list-disc flex-col gap-1">
             <li>
-              <b>QR Code 관리</b>에서 소화기를 검색·<b>다중 선택</b> → 라벨 크기와 위치 표시 여부를 골라
+              <b>QR Code 관리</b>에서 소화기를 검색·<b>다중 선택</b> → 라벨 크기·배치(세로형/가로형)·위치 표시 여부를 골라
               <b>한 장씩</b> 인쇄합니다.
             </li>
             <li>

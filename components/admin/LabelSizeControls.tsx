@@ -16,9 +16,18 @@ export interface LabelSize {
   widthMm: number;
   heightMm: number;
   showLocation: boolean;
+  layout: LabelLayout;
 }
 
-export const DEFAULT_LABEL_SIZE: LabelSize = { widthMm: 50, heightMm: 30, showLocation: true };
+/** vertical: QR 위·글씨 아래 / horizontal: QR 왼쪽·글씨 오른쪽 */
+export type LabelLayout = "vertical" | "horizontal";
+
+const LAYOUTS: { value: LabelLayout; label: string }[] = [
+  { value: "vertical", label: "세로형" },
+  { value: "horizontal", label: "가로형" },
+];
+
+export const DEFAULT_LABEL_SIZE: LabelSize = { widthMm: 50, heightMm: 30, showLocation: true, layout: "vertical" };
 
 // 마지막으로 고른 라벨 설정을 이 브라우저에 기억한다(다른 탭에 갔다 와도 유지).
 const STORAGE_KEY = "qr-label-size-v1";
@@ -48,6 +57,7 @@ export function LabelSizeControls({
   const [customW, setCustomW] = useState(50);
   const [customH, setCustomH] = useState(30);
   const [showLocation, setShowLocation] = useState(true);
+  const [layout, setLayout] = useState<LabelLayout>("vertical");
   // 저장된 값을 불러오기 전에 기본값으로 덮어쓰지 않도록, 불러온 뒤에만 저장한다.
   const [loaded, setLoaded] = useState(false);
 
@@ -62,11 +72,13 @@ export function LabelSizeControls({
             customW?: number;
             customH?: number;
             showLocation?: boolean;
+            layout?: string;
           };
           if (v.sizeKey && SIZE_PRESETS.some((p) => p.value === v.sizeKey)) setSizeKey(v.sizeKey);
           if (Number.isFinite(v.customW) && v.customW! > 0) setCustomW(v.customW!);
           if (Number.isFinite(v.customH) && v.customH! > 0) setCustomH(v.customH!);
           if (typeof v.showLocation === "boolean") setShowLocation(v.showLocation);
+          if (v.layout === "vertical" || v.layout === "horizontal") setLayout(v.layout);
         }
       } catch {
         // 저장소를 못 읽어도(사생활 보호 모드 등) 기본값으로 계속 동작한다.
@@ -81,20 +93,20 @@ export function LabelSizeControls({
     try {
       window.localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ sizeKey, customW, customH, showLocation })
+        JSON.stringify({ sizeKey, customW, customH, showLocation, layout })
       );
     } catch {
       // 저장 실패는 무시 — 이번 화면에서는 선택값이 그대로 적용된다.
     }
-  }, [loaded, sizeKey, customW, customH, showLocation]);
+  }, [loaded, sizeKey, customW, customH, showLocation, layout]);
 
   const preset = SIZE_PRESETS.find((p) => p.value === sizeKey) ?? SIZE_PRESETS[0];
   const widthMm = sizeKey === "custom" ? customW : preset.w;
   const heightMm = sizeKey === "custom" ? customH : preset.h;
 
   useEffect(() => {
-    onChange({ widthMm, heightMm, showLocation });
-  }, [widthMm, heightMm, showLocation, onChange]);
+    onChange({ widthMm, heightMm, showLocation, layout });
+  }, [widthMm, heightMm, showLocation, layout, onChange]);
 
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/30 p-2">
@@ -133,6 +145,21 @@ export function LabelSizeControls({
           <span className="text-muted-foreground text-sm">mm</span>
         </div>
       )}
+      <div className="flex overflow-hidden rounded-md border" role="group" aria-label="라벨 배치">
+        {LAYOUTS.map((l) => (
+          <button
+            key={l.value}
+            type="button"
+            aria-pressed={layout === l.value}
+            onClick={() => setLayout(l.value)}
+            className={`h-8 px-2.5 text-sm ${
+              layout === l.value ? "bg-primary text-primary-foreground" : "bg-background hover:bg-accent"
+            }`}
+          >
+            {l.label}
+          </button>
+        ))}
+      </div>
       <label className="flex cursor-pointer items-center gap-1.5 text-sm">
         <Checkbox checked={showLocation} onCheckedChange={(c) => setShowLocation(c === true)} />
         위치 표시
