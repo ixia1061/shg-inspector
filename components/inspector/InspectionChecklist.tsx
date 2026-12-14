@@ -280,7 +280,19 @@ export function InspectionChecklist({
       )}
 
       <div className="rounded-lg border p-3">
-        <p className="text-lg font-bold">{extinguisher.asset_code}</p>
+        <div className="flex items-start justify-between gap-2">
+          <p className="text-lg font-bold">{extinguisher.asset_code}</p>
+          {/* 가끔 쓰는 항목이라 상단 구석에 작게 둔다 */}
+          {reprintReason !== "code_changed" && (
+            <label className="text-muted-foreground flex shrink-0 cursor-pointer items-center gap-1.5 text-xs">
+              <Checkbox
+                checked={labelChecked}
+                onCheckedChange={(checked) => setLabelChecked(checked === true)}
+              />
+              {reprintReason ? "새 라벨 부착됨" : "QR 라벨 훼손·재출력 필요"}
+            </label>
+          )}
+        </div>
         <p className="text-muted-foreground text-sm">{formatShortLocation(extinguisher)}</p>
         <p className="text-muted-foreground mt-1 text-sm">
           {extinguisher.extinguisher_type_name}
@@ -314,7 +326,7 @@ export function InspectionChecklist({
                 이 소화기는 <b>QR 라벨 재출력 대상</b>입니다({LABEL_REPRINT_REASON_LABEL[reprintReason]}).
                 {reprintReason === "code_changed"
                   ? " 새 관리번호가 찍힌 새 라벨을 붙인 뒤 스캔하면 자동으로 해제됩니다."
-                  : " 새 라벨이 이미 붙어 있다면 아래에서 확인해 주세요."}
+                  : " 새 라벨이 이미 붙어 있다면 위의 '새 라벨 부착됨'을 체크해 주세요."}
               </p>
             ) : null}
           </div>
@@ -343,21 +355,6 @@ export function InspectionChecklist({
           <FieldLabel htmlFor="memo">불량 상세내용 (선택)</FieldLabel>
           <Textarea id="memo" rows={2} placeholder="불량사항 입력이 필요시 입력하세요" {...register("memo")} />
         </Field>
-        {reprintReason !== "code_changed" && (
-          <Field orientation="horizontal">
-            <Checkbox
-              id="label-check"
-              className="size-6"
-              checked={labelChecked}
-              onCheckedChange={(checked) => setLabelChecked(checked === true)}
-            />
-            <FieldLabel htmlFor="label-check" className="text-base">
-              {reprintReason
-                ? "새 라벨이 부착되어 있음 (재출력 완료)"
-                : "QR 라벨 훼손 — 재출력 필요"}
-            </FieldLabel>
-          </Field>
-        )}
         <Field>
           <div className="flex items-center gap-2">
             <Button
@@ -434,7 +431,7 @@ export function InspectionChecklist({
       <Button
         type="submit"
         size="lg"
-        className="mt-auto h-12 shrink-0 text-lg"
+        className="mt-auto size-24 shrink-0 self-center rounded-full bg-green-600 text-lg font-bold text-white shadow-md hover:bg-green-700"
         disabled={submitting || processingPhotos}
       >
         {submitting ? "저장 중..." : "점검완료"}
