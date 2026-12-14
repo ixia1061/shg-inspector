@@ -36,9 +36,9 @@ const THIN_BORDER = {
   right: { style: "thin" as const },
 };
 
-/** "분말소화기" → "분말"처럼 종류 표에서 쓸 짧은 이름(끝의 '소화기' 제거) */
+/** "분말소화기" → "분말"처럼 대장에서 쓸 짧은 이름(끝의 '소화기' 제거). 이산화탄소는 "CO2". */
 function shortTypeName(name: string): string {
-  return name.replace(/\s*소화기$/, "");
+  return name.replace(/\s*소화기$/, "").replace("이산화탄소", "CO2");
 }
 
 /** 엑셀 시트명으로 쓸 수 없는 문자 제거 + 31자 제한 */
