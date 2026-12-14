@@ -3,11 +3,30 @@ import { NextResponse } from "next/server";
 
 import { createClient } from "@/lib/supabase/server";
 import { defectItemsText, isActionNeeded, LEDGER_CHECK_ITEMS } from "@/lib/utils/inspection";
-import { LIFECYCLE_STATUS_LABEL } from "@/lib/utils/lifecycle";
 import { formatShortLocation } from "@/lib/utils/location";
 import { isAdminRole } from "@/lib/utils/roles";
 import { sortByAssetCode } from "@/lib/utils/sort";
 import type { ExtinguisherOverview, Inspection, LifecycleStatus } from "@/types/domain";
+
+/** 대장의 좁은 "상태" 칸에 맞춘 짧은 표기 */
+const LEDGER_LIFECYCLE_LABEL: Record<LifecycleStatus, string> = {
+  normal: "정상",
+  due_90: "90일",
+  due_30: "30일",
+  expired: "만료",
+  none: "내용연수\n없음",
+};
+
+/** A4 가로, 가로 한 장에 맞춰 인쇄(세로는 필요한 만큼) */
+const PRINT_SETUP: Partial<ExcelJS.PageSetup> = {
+  paperSize: 9,
+  orientation: "landscape",
+  fitToPage: true,
+  fitToWidth: 1,
+  fitToHeight: 0,
+  horizontalCentered: true,
+  margins: { left: 0.2, right: 0.2, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2 },
+};
 
 const THIN_BORDER = {
   top: { style: "thin" as const },
@@ -62,7 +81,7 @@ function monthStatus(e: ExtinguisherOverview): string {
  * (무엇이 불량이었는지는 불량항목·불량내용·조치내용 컬럼에 그대로 남는다.)
  */
 const checkMark = (ok: boolean | null, resolved: boolean): string =>
-  ok === null ? "" : ok || resolved ? "O" : "X";
+  ok === null ? "" : ok || resolved ? "o" : "x";
 
 /** timestamptz(UTC ISO)를 KST 기준 'YYYY-MM-DD'로. (UTC로 자르면 최대 9시간 하루 오차) */
 function kstDate(iso: string | null): string {
@@ -370,6 +389,7 @@ function buildCoverSheet(
   inspectionSummary: { dateRange: string; inspectors: string[] },
 ) {
   const sheet = workbook.addWorksheet("표지");
+  sheet.pageSetup = { ...PRINT_SETUP };
   const colCount = 2 + combos.length + 1; // 건물 + 층 + 종류·용량들 + 합계
 
   // 열 폭
@@ -567,18 +587,18 @@ function buildLedgerSheet(
   month: string | null,
 ) {
   const sheet = workbook.addWorksheet(sheetName);
-  // 점검사항 6개(약제방출~호스걸이)는 내용연수상태와 최근점검일 사이에 들어간다.
+  // 점검사항 6개(약제방출~기타사항)는 내용연수상태와 최근점검일 사이에 들어간다.
   sheet.columns = [
-    { header: "관리번호", key: "asset_code", width: 18 },
-    { header: "위치", key: "location", width: 58 },
-    { header: "종류", key: "type", width: 14 },
-    { header: "용량", key: "capacity", width: 10 },
+    { header: "관리번호", key: "asset_code", width: 15.4 },
+    { header: "위치", key: "location", width: 54 },
+    { header: "종류", key: "type", width: 10.3 },
+    { header: "용량", key: "capacity", width: 8.1 },
     { header: "제조일", key: "manufacture_date", width: 12 },
-    { header: "제조번호", key: "serial_no", width: 14 },
-    { header: "내용연수(년)", key: "useful_life", width: 12 },
+    { header: "제조번호", key: "serial_no", width: 10 },
+    { header: "내용\n연수", key: "useful_life", width: 7.6 },
     { header: "교체예정일", key: "replace_due", width: 12 },
-    { header: "내용연수상태", key: "lifecycle", width: 14 },
-    ...LEDGER_CHECK_ITEMS.map((item) => ({ header: item.header, key: item.key, width: 9 })),
+    { header: "상태", key: "lifecycle", width: 6.9 },
+    ...LEDGER_CHECK_ITEMS.map((item) => ({ header: item.header, key: item.key, width: 6.6 })),
     { header: "최근점검일", key: "last_inspected", width: 12 },
     { header: "점검결과", key: "result", width: 10 },
     { header: "불량항목", key: "defect", width: 18 },
@@ -593,7 +613,8 @@ function buildLedgerSheet(
 
   const headerRow = sheet.getRow(1);
   headerRow.font = { bold: true };
-  headerRow.alignment = { vertical: "middle", horizontal: "center" };
+  headerRow.alignment = { vertical: "middle", horizontal: "center", wrapText: true };
+  headerRow.height = 33;
   headerRow.eachCell((cell) => {
     cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFEFEFEF" } };
     cell.border = THIN_BORDER;
@@ -605,13 +626,13 @@ function buildLedgerSheet(
     const row = sheet.addRow({
       asset_code: e.asset_code,
       location: formatShortLocation(e),
-      type: e.extinguisher_type_name ?? "",
+      type: shortTypeName(e.extinguisher_type_name ?? ""),
       capacity: e.capacity ?? "",
       manufacture_date: e.manufacture_date ?? "",
       serial_no: e.serial_no ?? "",
-      useful_life: e.useful_life_years ?? "",
+      useful_life: e.useful_life_years ?? "없음",
       replace_due: e.replace_due_date ?? "",
-      lifecycle: LIFECYCLE_STATUS_LABEL[e.lifecycle_status as LifecycleStatus] ?? "",
+      lifecycle: LEDGER_LIFECYCLE_LABEL[e.lifecycle_status as LifecycleStatus] ?? "",
       ...Object.fromEntries(
         LEDGER_CHECK_ITEMS.map((item) => [item.key, checkMark(e[item.viewKey], resolved)]),
       ),
@@ -623,6 +644,12 @@ function buildLedgerSheet(
       inspector: e.last_inspector_id ? (nameById.get(e.last_inspector_id) ?? "") : "",
       month: monthStatus(e),
     });
+    for (const key of ["manufacture_date", "serial_no", "useful_life", "replace_due"]) {
+      row.getCell(colNo(key)).alignment = { vertical: "middle", horizontal: "right" };
+    }
+    for (const key of ["lifecycle", "result"]) {
+      row.getCell(colNo(key)).alignment = { vertical: "middle", horizontal: "center", wrapText: true };
+    }
     // 위치·불량항목·불량내용·조치내용 셀은 왼쪽 정렬로 전체가 보이게
     row.getCell(colNo("location")).alignment = { vertical: "middle", horizontal: "left" };
     for (const key of ["defect", "defect_note", "action"]) {
@@ -640,4 +667,6 @@ function buildLedgerSheet(
     });
   });
   sheet.views = [{ state: "frozen", ySplit: 1 }];
+  // 쪽마다 제목 행을 반복한다.
+  sheet.pageSetup = { ...PRINT_SETUP, printTitlesRow: "1:1" };
 }
