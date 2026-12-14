@@ -37,7 +37,7 @@ interface StampedPhoto {
   previewUrl: string;
 }
 
-/** 체크는 기본 전부 정상. 푸는 항목이 곧 불량이 된다. */
+/** 값은 "정상 여부". 화면의 체크박스는 반대로 "불량"을 표시하며, 처음에는 모두 비어 있다. */
 const ALL_OK = Object.fromEntries(
   INSPECTION_CHECK_ITEMS.map((item) => [item.key, true])
 ) as Record<InspectionCheckKey, boolean>;
@@ -322,13 +322,16 @@ export function InspectionChecklist({
       )}
 
       <FieldGroup>
+        <p className="text-muted-foreground text-sm">
+          불량인 항목만 체크하세요. 모두 정상이면 그대로 <b>점검완료</b>를 누릅니다.
+        </p>
         {INSPECTION_CHECK_ITEMS.map(({ key, label }) => (
           <Field key={key} orientation="horizontal">
             <Checkbox
               id={key}
               className="size-6"
-              checked={values[key]}
-              onCheckedChange={(checked) => setValue(key, checked === true)}
+              checked={!values[key]}
+              onCheckedChange={(checked) => setValue(key, checked !== true)}
             />
             <FieldLabel htmlFor={key} className="text-base">
               {label}
@@ -336,8 +339,8 @@ export function InspectionChecklist({
           </Field>
         ))}
         <Field>
-          <FieldLabel htmlFor="memo">이상(불량) 내용 (선택)</FieldLabel>
-          <Textarea id="memo" rows={2} placeholder="이상사항이 있으면 입력하세요" {...register("memo")} />
+          <FieldLabel htmlFor="memo">불량 상세내용 (선택)</FieldLabel>
+          <Textarea id="memo" rows={2} placeholder="불량사항 입력이 필요시 입력하세요" {...register("memo")} />
         </Field>
         {reprintReason !== "code_changed" && (
           <Field orientation="horizontal">

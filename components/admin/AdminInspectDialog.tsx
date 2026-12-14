@@ -28,7 +28,7 @@ import type { ExtinguisherOverview } from "@/types/domain";
 const MAX_PHOTOS = 5;
 
 type Checks = Record<InspectionCheckKey, boolean>;
-/** 체크는 기본 전부 정상. 푸는 항목이 곧 불량이 된다. */
+/** 값은 "정상 여부". 화면의 체크박스는 반대로 "불량"을 표시하며, 처음에는 모두 비어 있다. */
 const ALL_OK = Object.fromEntries(
   INSPECTION_CHECK_ITEMS.map((item) => [item.key, true])
 ) as Checks;
@@ -159,24 +159,25 @@ export function AdminInspectDialog({
         </DialogHeader>
 
         <FieldGroup>
+          <p className="text-muted-foreground text-sm">불량인 항목만 체크하세요.</p>
           {INSPECTION_CHECK_ITEMS.map(({ key, label }) => (
             <Field key={key} orientation="horizontal">
               <Checkbox
                 id={`ai-${key}`}
-                checked={checks[key]}
-                onCheckedChange={(c) => setChecks((prev) => ({ ...prev, [key]: c === true }))}
+                checked={!checks[key]}
+                onCheckedChange={(c) => setChecks((prev) => ({ ...prev, [key]: c !== true }))}
               />
               <FieldLabel htmlFor={`ai-${key}`}>{label}</FieldLabel>
             </Field>
           ))}
           <Field>
-            <FieldLabel htmlFor="ai-memo">이상(불량) 내용 (선택)</FieldLabel>
+            <FieldLabel htmlFor="ai-memo">불량 상세내용 (선택)</FieldLabel>
             <Textarea
               id="ai-memo"
               rows={2}
               value={memo}
               onChange={(e) => setMemo(e.target.value)}
-              placeholder="이상사항이 있으면 입력하세요"
+              placeholder="불량사항 입력이 필요시 입력하세요"
             />
           </Field>
           <Field>
