@@ -14,7 +14,8 @@ const LEDGER_LIFECYCLE_LABEL: Record<LifecycleStatus, string> = {
   due_90: "90일",
   due_30: "30일",
   expired: "만료",
-  none: "내용연수\n없음",
+  // 내용연수가 없다는 사실은 "내용연수" 칸의 "없음"으로 알 수 있으므로 상태는 정상으로 적는다.
+  none: "정상",
 };
 
 /** A4 가로, 가로 한 장에 맞춰 인쇄(세로는 필요한 만큼) */
