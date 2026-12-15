@@ -327,6 +327,9 @@
     .print-cover h1 { font-size: 30px; font-weight: 800; letter-spacing: -.02em; margin: 10px 0 0; }
     .print-cover p { margin: 0; color: var(--ink-2); font-size: 15px; }
     .print-cover .pc-ver { font-family: var(--mono); font-size: 13px; color: var(--ink-3); margin-top: 6px; }
+    .pc-qr { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 36px; }
+    .pc-qr svg { width: 130px; height: 130px; }
+    .pc-qr span { font-size: 12px; color: var(--ink-2); line-height: 1.5; }
     /* 번호 섹션(제목~다음 제목 전)은 페이지 중간에서 잘리지 않게 통째로 유지한다.
        남은 자리에 안 들어가면 섹션 전체가 다음 장으로 내려간다 — 읽는 사람이
        "5번이 어디서 끊겼지" 하고 장을 넘겨 찾는 일이 없도록. */
@@ -449,6 +452,7 @@
   <h1>소화기 점검 관리 시스템</h1>
   <p>사용 매뉴얼 · 설치 · 점검자 · 관리자 · FAQ</p>
   <p class="pc-ver">Ver 2.0.1 · 2026-12</p>
+  <div class="pc-qr"><svg class="pc-qr-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h29v29H0z"/><path stroke="#000000" d="M0 0.5h7m1 0h3m1 0h4m3 0h2m1 0h7M0 1.5h1m5 0h1m1 0h1m1 0h1m1 0h2m2 0h1m1 0h1m1 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m2 0h1m1 0h2m3 0h1m3 0h1m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h3m3 0h2m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m3 0h3m1 0h1m1 0h2m1 0h2m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m2 0h5m1 0h2m1 0h2m2 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h2m1 0h1m3 0h6M0 8.5h1m1 0h2m1 0h3m2 0h1m1 0h2m1 0h1m1 0h4m1 0h1m2 0h1m1 0h2M0 9.5h4m1 0h1m2 0h3m2 0h3m3 0h6m3 0h1M0 10.5h1m1 0h2m1 0h3m2 0h1m2 0h1m2 0h1m5 0h1m3 0h2M2 11.5h4m1 0h5m4 0h1m3 0h5m3 0h1M0 12.5h1m1 0h2m1 0h2m3 0h3m1 0h2m1 0h1m1 0h1m5 0h2M1 13.5h2m1 0h2m8 0h1m1 0h2m1 0h1m2 0h2m2 0h3M0 14.5h3m1 0h3m1 0h2m1 0h3m1 0h3m1 0h1m1 0h1m1 0h2m1 0h3M0 15.5h3m8 0h1m2 0h1m1 0h1m3 0h5m2 0h1M2 16.5h2m1 0h5m2 0h1m1 0h2m2 0h1m2 0h1m1 0h3m1 0h1M3 17.5h1m1 0h1m2 0h1m1 0h3m1 0h1m1 0h1m3 0h2m1 0h1m1 0h3M0 18.5h1m2 0h1m2 0h1m1 0h2m1 0h5m4 0h2m2 0h1m1 0h1M2 19.5h1m2 0h1m1 0h1m1 0h1m3 0h2m2 0h8m1 0h1M1 20.5h1m1 0h2m1 0h1m2 0h1m3 0h2m2 0h10M8 21.5h1m2 0h2m3 0h3m1 0h1m3 0h5M0 22.5h7m1 0h2m1 0h2m1 0h1m2 0h4m1 0h1m1 0h2m1 0h1M0 23.5h1m5 0h1m1 0h4m1 0h2m1 0h1m3 0h1m3 0h2m2 0h1M0 24.5h1m1 0h3m1 0h1m3 0h1m4 0h4m1 0h5m1 0h2M0 25.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m1 0h2m2 0h3m1 0h3m2 0h1M0 26.5h1m1 0h3m1 0h1m1 0h1m2 0h2m4 0h2m2 0h1m1 0h1m2 0h1m1 0h1M0 27.5h1m5 0h1m2 0h1m1 0h1m2 0h2m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1M0 28.5h7m1 0h1m1 0h2m1 0h2m3 0h3m2 0h1m1 0h1m1 0h1"/></svg><span>스캔하면 소화기 점검 시스템에 접속합니다<br>shg-inspector.vercel.app</span></div>
 </div>
 
 <!-- ============================ 설치 ============================ -->
