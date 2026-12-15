@@ -39,6 +39,8 @@ jobs:
       # 실패하면서 앞에 있던 탓에 핵심인 ping까지 건너뛰어지던 문제를 겪음). 그래서 ping 뒤에 둔다.
       - name: 워크플로우 자동 비활성화 방지(재활성화)
         continue-on-error: true
-        run: gh workflow enable "${{ github.workflow }}" --repo "${{ github.repository }}"
+        # `gh workflow enable "이름"`은 꺼져 있는 워크플로우만 찾아서, 켜져 있으면 매번 실패해
+        # 재활성화가 실제로는 한 번도 수행되지 않았다. REST API는 켜져 있어도 204로 성공한다.
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/supabase-keepalive.yml/enable"
         env:
           GH_TOKEN: ${{ github.token }}
