@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { formatKstDate } from "@/lib/utils/datetime";
 import { approveSignupAction, rejectSignupAction } from "@/app/(admin)/users/actions";
+import { ProfileEditDialog } from "@/components/admin/ProfileEditDialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -85,7 +86,12 @@ export function PendingSignupRow({
 
   return (
     <TableRow>
-      <TableCell className="font-medium">{name}</TableCell>
+      <TableCell className="font-medium">
+        <div className="flex items-center gap-1">
+          <span>{name}</span>
+          <ProfileEditDialog userId={id} name={name} affiliation={affiliation} />
+        </div>
+      </TableCell>
       <TableCell className="text-sm">{affiliation ?? "-"}</TableCell>
       <TableCell className="text-muted-foreground text-sm">{email ?? "-"}</TableCell>
       {showAdminColumn && <TableCell className="text-sm">{adminName}</TableCell>}

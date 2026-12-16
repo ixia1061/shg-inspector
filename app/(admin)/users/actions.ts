@@ -329,39 +329,53 @@ export async function updateInspectorSitesAction(inspectorId: string, siteIds: s
 }
 
 /**
- * 소속(부서·업체) 수정.
+ * 이름·소속 수정(승인 대기 중인 신청과 승인된 계정 모두).
  *
- * 가입할 때 신청자가 직접 적은 값이라 오타가 있거나 부서가 바뀔 수 있어 관리자가 고친다.
+ * 둘 다 가입할 때 신청자가 직접 적은 값이라 오타가 있을 수 있어 관리자가 고친다.
  * 권한과 무관한 표시용 값이지만, 대상은 다른 사용자 관리 기능과 같은 경계를 따른다 —
- * 일반 관리자는 **자기 범위의 점검자만**(RLS 사용자 클라이언트로 수행해
- * profiles_admin_manage_inspector 정책이 DB에서도 강제), 시스템관리자는 관리자 계정까지.
+ * 일반 관리자는 **처리할 수 있는 가입 신청**과 **자기 범위의 점검자**만(RLS 사용자 클라이언트로
+ * 수행해 profiles_admin_manage_inspector 정책이 DB에서도 강제), 시스템관리자는 관리자 계정까지.
  */
-export async function updateAffiliationAction(userId: string, affiliation: string) {
-  const { supabase, isSuper } = await assertAdmin();
+export async function updateProfileInfoAction(
+  userId: string,
+  input: { name: string; affiliation: string }
+) {
+  const { supabase, user, isSuper } = await assertAdmin();
 
-  const value = affiliation.trim();
-  if (value.length > 50) {
-    throw new Error("소속은 50자 이내로 입력하세요");
-  }
-  const next = value || null;
+  const name = input.name.trim();
+  if (!name) throw new Error("이름을 입력하세요");
+  if (name.length > 50) throw new Error("이름은 50자 이내로 입력하세요");
+  const affiliation = input.affiliation.trim();
+  if (affiliation.length > 50) throw new Error("소속은 50자 이내로 입력하세요");
+  const values = { name, affiliation: affiliation || null };
 
   if (isSuper) {
     const admin = createAdminClient();
-    const { error } = await admin.from("profiles").update({ affiliation: next }).eq("id", userId);
+    const { error } = await admin.from("profiles").update(values).eq("id", userId);
     if (error) throw new Error(error.message);
   } else {
     const { data: target } = await supabase
       .from("profiles")
-      .select("role")
+      .select("role, is_active, pending_admin_id")
       .eq("id", userId)
       .single();
     if (target?.role !== "inspector") {
-      throw new Error("점검자 계정의 소속만 수정할 수 있습니다");
+      throw new Error("점검자 계정만 수정할 수 있습니다");
     }
-    await assertInspectorInMyScope(supabase, userId);
+    if (!target.is_active && target.pending_admin_id) {
+      await assertCanHandleSignup(supabase, target.pending_admin_id, user.id, isSuper);
+    } else {
+      await assertInspectorInMyScope(supabase, userId);
+    }
 
-    const { error } = await supabase.from("profiles").update({ affiliation: next }).eq("id", userId);
+    // RLS에 막히면 오류 없이 0행이 되므로 바뀐 행을 확인한다.
+    const { data, error } = await supabase
+      .from("profiles")
+      .update(values)
+      .eq("id", userId)
+      .select("id");
     if (error) throw new Error(error.message);
+    if (!data?.length) throw new Error("수정할 권한이 없습니다");
   }
 
   revalidatePath("/users");

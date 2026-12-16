@@ -18,9 +18,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { TableCell, TableRow } from "@/components/ui/table";
-import { AffiliationDialog } from "@/components/admin/AffiliationDialog";
 import { InspectorScopeDialog } from "@/components/admin/InspectorScopeDialog";
 import { JoinCodeCard } from "@/components/admin/JoinCodeCard";
+import { ProfileEditDialog } from "@/components/admin/ProfileEditDialog";
 import { ResetPasswordButton } from "@/components/admin/ResetPasswordButton";
 import { UserSitesDialog } from "@/components/admin/UserSitesDialog";
 import { ASSIGNABLE_ROLE_ITEMS, ROLE_LABELS } from "@/lib/utils/roles";
@@ -134,15 +134,17 @@ export function UserRow({
 
   return (
     <TableRow>
-      <TableCell className="font-medium">{name}</TableCell>
-      <TableCell className="text-sm">
+      <TableCell className="font-medium">
         <div className="flex items-center gap-1">
-          <span className={affiliation ? "" : "text-muted-foreground"}>{affiliation ?? "-"}</span>
+          <span>{name}</span>
           {/* 시스템관리자 계정은 다른 항목과 마찬가지로 잠근다 */}
           {!isSuperAdminUser && (canManage || role === "inspector") && (
-            <AffiliationDialog userId={id} userName={name} affiliation={affiliation} />
+            <ProfileEditDialog userId={id} name={name} affiliation={affiliation} />
           )}
         </div>
+      </TableCell>
+      <TableCell className="text-sm">
+        <span className={affiliation ? "" : "text-muted-foreground"}>{affiliation ?? "-"}</span>
       </TableCell>
       <TableCell className="text-muted-foreground text-sm">{email ?? "-"}</TableCell>
       <TableCell>
